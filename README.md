@@ -1,0 +1,326 @@
+# PCPC Build Your PC
+
+PCPC Build Your PC is a full-stack application for creating custom desktop PC configurations. Users can build a system manually from compatible components or provide a budget and usage preferences to receive an AI-assisted recommendation.
+
+The application validates important hardware constraints, stores builds by browser session, allows components to be replaced, and keeps previously generated configurations available without requiring a user account.
+
+## Main Features
+
+- AI-assisted PC builds based on budget and intended use.
+- Step-by-step manual component selection.
+- Compatibility filtering for CPU sockets, RAM generations, motherboard form factors, PSU wattage, GPU size and storage connections.
+- Build validation before a configuration is accepted.
+- Component replacement with compatible alternatives.
+- Session-based build storage without registration or login.
+- Component CRUD and search endpoints.
+- MongoDB query caching for repeated component searches.
+- Scheduled cleanup of old cached queries and expired data.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser[React + TypeScript frontend]
+    API[Express + TypeScript REST API]
+    Rules[Compatibility validation]
+    AI[OpenAI API]
+    DB[(MongoDB)]
+
+    Browser -->|HTTP / JSON| API
+    API --> Rules
+    API -->|AI recommendations| AI
+    API -->|Mongoose| DB
+    Rules --> DB
+```
+
+The frontend communicates with the backend through JSON-based REST endpoints. The backend coordinates validation, persistence and AI-assisted recommendations. MongoDB stores components, session builds and cached search results.
+
+## Technology Stack
+
+### Backend
+
+- Node.js and TypeScript
+- Express
+- MongoDB and Mongoose
+- Joi request validation
+- OpenAI API
+- Axios
+- CORS
+- `node-cron`
+- UUID session and build identifiers
+
+### Frontend
+
+- React 19
+- TypeScript
+- Vite
+- React Router
+- Axios
+- CSS Modules
+
+## Repository Structure
+
+```text
+PCPCBUILDYOURPC/
+├── PCPC_BuildYourPC_Backend-main/
+│   ├── src/
+│   │   ├── config/          MongoDB configuration
+│   │   ├── controllers/     Request handling and application workflows
+│   │   ├── middleware/      Request validation
+│   │   ├── models/          Mongoose models
+│   │   ├── routes/          Express API routes
+│   │   ├── schemas/         Joi validation schemas
+│   │   ├── services/        OpenAI and cleanup services
+│   │   └── utils/           Compatibility rules
+│   ├── .env.example
+│   ├── package.json
+│   └── tsconfig.json
+│
+└── PCPC_BuildYourPc_Frontend-main/
+    ├── src/
+    │   ├── components/      Reusable UI components
+    │   ├── navigation/      Client-side routes
+    │   └── screens/         Home, manual, automatic and saved-build views
+    ├── package.json
+    └── vite.config.ts
+```
+
+## Prerequisites
+
+Install the following before running the project:
+
+- Node.js 18 or newer
+- npm
+- MongoDB Atlas or a local MongoDB server
+- An OpenAI API key only for the automatic-build feature
+
+The MongoDB `components` collection must contain component records for manual searches and compatibility filtering. During automatic generation, component details that are not already available may be requested from the AI service and stored in MongoDB.
+
+## Environment Configuration
+
+The backend reads its configuration from a `.env` file. Enter the backend directory and create it from the example:
+
+```bash
+cd PCPC_BuildYourPC_Backend-main
+cp .env.example .env
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edit `.env`:
+
+```dotenv
+PORT=3000
+MONGO_URI=mongodb://127.0.0.1:27017/pcpc-build-your-pc
+OPENAI_API_KEY=replace_with_your_api_key
+OPENAI_MODEL=replace_with_a_model_available_to_your_API_project
+```
+
+For MongoDB Atlas, replace `MONGO_URI` with the connection string supplied by Atlas.
+
+`MONGO_URI` is required because the component and session endpoints use MongoDB. `OPENAI_API_KEY` may be left empty when demonstrating only the manual and saved-build flows. In that case the backend still starts, while the automatic-build endpoint returns `503 Service Unavailable` without making an OpenAI request.
+
+Never commit `.env`, database credentials or API keys. The backend `.gitignore` already excludes `.env`.
+
+## Run the Backend
+
+Open a terminal in the backend directory:
+
+```bash
+cd PCPC_BuildYourPC_Backend-main
+npm install
+npm run dev
+```
+
+The backend starts on:
+
+```text
+http://localhost:3000
+```
+
+Check that it is running:
+
+```bash
+curl http://localhost:3000/
+```
+
+Expected response:
+
+```text
+PCPC-Build-Your-PC Backend is Running
+```
+
+### Production Build
+
+```bash
+npm run build
+npm start
+```
+
+`npm run build` compiles TypeScript into `dist/`, and `npm start` runs `dist/app.js`.
+
+### Backend Tests
+
+```bash
+npm test
+```
+
+The tests use local objects and mocked model methods. They do not connect to MongoDB and do not make OpenAI API requests. They cover socket and RAM compatibility, cache keys and invalidation, invalid query values, invalid MongoDB IDs, missing AI configuration, and the empty-session response path.
+
+## Run the Frontend
+
+Keep the backend running and open a second terminal:
+
+```bash
+cd PCPC_BuildYourPc_Frontend-main
+npm install
+npm run dev
+```
+
+Vite starts the frontend on:
+
+```text
+http://localhost:5173
+```
+
+The current frontend configuration sends API requests to `http://localhost:3000`, so the backend must use port `3000` during local development.
+
+### Frontend Production Build
+
+```bash
+npm run build
+npm run preview
+```
+
+## Recommended Demo Flow
+
+1. Start MongoDB or make sure the MongoDB Atlas cluster is available.
+2. Start the backend on port `3000`.
+3. Start the frontend on port `5173`.
+4. Open **Automatic Build**.
+5. Enter a budget and preferences such as `1440p gaming and software development`.
+6. Generate a build. The backend creates a session identifier and the frontend stores it in `localStorage`.
+7. Replace a component to demonstrate compatibility-aware alternatives.
+8. Open **Session Builds** to view the configurations saved for the current browser session.
+9. Use **Manual Build** to select components step by step.
+
+In the current implementation, generating an automatic build first is the simplest way to create the session identifier used by the manual-build and saved-build screens.
+
+## API Overview
+
+Base URL:
+
+```text
+http://localhost:3000
+```
+
+### Components
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/components` | Return all components. |
+| `GET` | `/api/components/search` | Find components compatible with the current session build. |
+| `GET` | `/api/components/search-without-compatibility` | Search components using filters without a session compatibility check. |
+| `GET` | `/api/components/compatible-motherboards` | Return motherboards compatible with the selected CPU and RAM. |
+| `POST` | `/api/components` | Create a component after request validation. |
+| `PUT` | `/api/components/:id` | Update an existing component. |
+| `DELETE` | `/api/components/:id` | Delete a component. |
+
+Example component search:
+
+```http
+GET /api/components/search-without-compatibility?type=CPU&minPrice=100&maxPrice=400
+```
+
+### Automatic Builds
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/automatic-builds/automatic-build` | Generate, validate and save an AI-assisted PC build. |
+
+Example request:
+
+```http
+POST /api/automatic-builds/automatic-build
+Content-Type: application/json
+```
+
+```json
+{
+  "budget": 1500,
+  "preferences": "1440p gaming and software development",
+  "sessionId": null
+}
+```
+
+The response contains the generated build and a `sessionId`. The frontend stores the session identifier in the browser and sends it with later requests.
+
+### Session Builds
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/session-builds/:sessionId/builds` | Return all builds from a session. |
+| `GET` | `/api/session-builds/:sessionId/builds/:buildId` | Return one saved build. |
+| `POST` | `/api/session-builds/:sessionId/builds` | Create or update a build. |
+| `DELETE` | `/api/session-builds/:sessionId/builds/:buildId` | Delete a build. |
+| `POST` | `/api/session-builds/:sessionId/builds/validate` | Validate a complete build. |
+| `POST` | `/api/session-builds/:sessionId/builds/step/validate` | Validate a component during manual selection. |
+| `POST` | `/api/session-builds/replace-component` | Replace one component and recalculate the total price. |
+
+## Compatibility Rules
+
+The backend contains explicit domain rules instead of trusting an AI response automatically. Depending on the available component data, it checks:
+
+- CPU and motherboard socket compatibility.
+- RAM and motherboard memory-generation compatibility.
+- PSU capacity compared with CPU and GPU power requirements.
+- GPU length compared with case clearance.
+- Motherboard and case form factor.
+- SATA and NVMe storage availability.
+
+AI output is parsed as structured JSON, normalized and checked before it is stored or returned to the frontend.
+
+## Session and Cache Behavior
+
+- No account is required.
+- The browser stores a generated `sessionId` in `localStorage`.
+- Manual and automatic builds are associated with that session in MongoDB.
+- Builds include creation and expiration timestamps.
+- Repeated component searches can be served from a MongoDB cache.
+- A scheduled backend task periodically removes old cached queries and expired data.
+
+## Security Notes
+
+- Secrets are loaded from environment variables.
+- `.env` is excluded from Git.
+- CORS currently allows the local Vite frontend at `http://localhost:5173`.
+- The project is designed for local development and demonstration. Production deployment should add stricter validation, authentication, rate limiting, centralized error handling and configurable frontend/backend URLs.
+
+## Available Commands
+
+### Backend
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Run the TypeScript backend with Nodemon. |
+| `npm run build` | Compile the backend to `dist/`. |
+| `npm start` | Run the compiled backend. |
+| `npm test` | Run the isolated backend test suite without MongoDB or OpenAI calls. |
+| `npm run format` | Format backend files with Prettier. |
+
+### Frontend
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Type-check and build the frontend. |
+| `npm run preview` | Preview the production build. |
+| `npm run lint` | Run ESLint. |
+
+## Project Purpose
+
+This project was developed as a bachelor thesis and demonstrates full-stack TypeScript development, REST API design, third-party API integration, structured AI output handling, MongoDB persistence, input validation, session-oriented workflows and domain-specific compatibility rules.

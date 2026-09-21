@@ -1,0 +1,41 @@
+{
+    "name": "server",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "test": "node --test --require ts-node/register tests/componentCompatibility.test.ts tests/compatibilityChecker.test.ts tests/componentsController.test.ts tests/chatgptService.test.ts",
+        "start": "node dist/app.js",
+        "dev": "nodemon src/app.ts",
+        "build": "tsc",
+        "format": "prettier --write ."
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "axios": "^1.7.9",
+        "cheerio": "^1.0.0",
+        "cors": "^2.8.5",
+        "dotenv": "^16.4.5",
+        "express": "^4.21.1",
+        "git-filter-repo": "^0.0.30",
+        "joi": "^17.13.3",
+        "mongoose": "^8.8.1",
+        "node-cron": "^3.0.3",
+        "openai": "^4.86.1",
+        "puppeteer": "^24.2.0",
+        "uuid": "^11.0.3"
+    },
+    "devDependencies": {
+        "@types/cors": "^2.8.17",
+        "@types/express": "^5.0.0",
+        "@types/express-session": "^1.18.1",
+        "@types/node": "^22.9.0",
+        "@types/node-cron": "^3.0.11",
+        "nodemon": "^3.1.7",
+        "prettier": "^3.3.3",
+        "ts-node": "^10.9.2",
+        "typescript": "^5.6.3"
+    }
+}
