@@ -1,0 +1,88 @@
+PCPC data feasibility experiment
+
+Direct HTTP requests only. No OpenAI key, database, browser automation or app changes.
+Retailer: evoMAG. Specs: documented Icecat public demo account.
+Checked at UTC: 2026-11-26T08:49:46.571792+00:00
+
+Results: 8/8 retailer pages parsed; 5/8 returned free Icecat specs; 7/8 marked in stock.
+These are individual offers, not a complete compatible build.
+
+SSD Samsung 990 PRO 1TB PCI Express 4.0 x4 M.2 2280
+  Code: MZ-V9P1T0BW
+  Price: 1321.99 RON; availability: InStock
+  Icecat: free_specs_returned
+  Retailer: https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/samsung-ssd-samsung-990-pro-1tb-pci-express-4.0-x4-m.2-2280-4031720.html
+  SSD form factor: M.2
+  Interface: PCI Express 4.0
+
+Placa de baza ASUS TUF GAMING B650-PLUS WIFI , AM5 , AMD B650 , ATX
+  Code: TUF GAMING B650-PLUS WIFI
+  Price: 829.99 RON; availability: InStock
+  Icecat: free_specs_returned
+  Retailer: https://www.evomag.ro/componente-pc-gaming-placi-de-baza/asus-placa-de-baza-asus-tuf-gaming-b650-plus-wifi-am5-amd-b650-atx-4051303.html
+  Processor socket: Socket AM5
+  Supported memory types: DDR5-SDRAM
+  Motherboard form factor: ATX
+
+Placa de baza MSI B650 GAMING PLUS WIFI, AM5, AMD B650, ATX
+  Code: B650 GAMING PLUS WIFI
+  Price: 909.99 RON; availability: OutOfStock
+  Icecat: free_specs_returned
+  Retailer: https://www.evomag.ro/componente-pc-gaming-placi-de-baza/msi-placa-de-baza-msi-b650-gaming-plus-wifi-am5-amd-b650-atx-4117823.html
+  Processor socket: Socket AM5
+  Supported memory types: DDR5-SDRAM
+  Motherboard form factor: ATX
+
+Procesor AMD Ryzen 7 9700X 3.8GHz, AM5, 32MB, 65W (Box)
+  Code: 100-100001404WOF
+  Price: 1561.99 RON; availability: InStock
+  Icecat: unavailable (HTTP 403)
+  Retailer: https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-7-9700x-3.8ghz-am5-32mb-65w-box-4177297.html
+
+Memorie Kingston FURY Beast 32GB DDR5 6000MHz CL30
+  Code: KF560C30BBE-32
+  Price: 4233.99 RON; availability: InStock
+  Icecat: free_specs_returned
+  Retailer: https://www.evomag.ro/componente-pc-gaming-memorii/kingston-memorie-kingston-fury-beast-32gb-ddr5-6000mhz-cl30-4171182.html
+  Memory layout (modules x size): 1 x 32 GB
+  Internal memory type: DDR5
+
+Sursa be quiet! Pure Power 12 M , 650W , BN342 , 80 PLUS® Gold , Full modulara , PFC Activ , DC-DC
+  Code: BN342
+  Price: 657.99 RON; availability: InStock
+  Icecat: free_specs_returned
+  Retailer: https://www.evomag.ro/componente-pc-gaming-surse-de-alimentare-pc/be-quiet-sursa-be-quiet-pure-power-12-m-650w-bn342-80-plus-gold-full-modulara-pfc-activ-dc-dc-4097631.html
+  Total power: 650 W
+
+Carcasa ASUS Prime AP201, MiniTower
+  Code: AP201 MESH BLACK
+  Price: 433.99 RON; availability: InStock
+  Icecat: unavailable (HTTP 404)
+  Retailer: https://www.evomag.ro/componente-pc-gaming-carcase/asus-carcasa-asus-prime-ap201-minitower-4073226.html
+
+Cooler CPU Noctua NH-D15 (dual fan)
+  Code: CPNTD15
+  Price: 516.99 RON; availability: InStock
+  Icecat: unavailable (HTTP 404)
+  Retailer: https://www.evomag.ro/componente-pc-gaming-coolere-coolere-cpu/noctua-cooler-cpu-noctua-nh-d15-dual-fan-786205.html
+
+Interpretation:
+- Price, currency and availability came from HTML microdata.
+- Each price also matched the data-price attribute used by the visible offer markup.
+- Sample brands were provided explicitly; product codes were extracted automatically.
+- ASUS motherboard code resolved to a different canonical part number: aliases need tracking.
+- The CPU is Full Icecat; the case and cooler identifiers were not recognized.
+- Kingston RAM is 1 x 32 GB, not a 2 x 16 GB kit. Exact product matching matters.
+- Small sample and a single run do not prove continued access or accuracy.
+- Robots.txt allowed these product paths; publication/reuse conditions were not audited.
+- Three other retailers returned 403/406 for robots.txt; their product pages were not tested.
+
+Rerun from this directory with Python 3:
+  python3 probe.py
+
+The script needs internet access and uses no third-party Python packages.
+It checks robots.txt, fetches the public sitemap and eight product pages, and queries Icecat.
+It pauses one second between samples and does not bypass blocks.
+New results and downloaded evidence are written to output/.
+The supplied report.json and report.txt are the original snapshot.
+Prices exclude any separately charged delivery; do not treat the sample as buying advice.

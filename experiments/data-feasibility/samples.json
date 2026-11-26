@@ -1,0 +1,122 @@
+[
+  {
+    "category": "CPU",
+    "brand": "AMD",
+    "url": "https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-5-7600-3.8ghz-am5-32mb-65w-box-4075711.html"
+  },
+  {
+    "category": "CPU",
+    "brand": "AMD",
+    "url": "https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-7-9700x-3.8ghz-am5-32mb-65w-box-4177297.html"
+  },
+  {
+    "category": "CPU",
+    "brand": "AMD",
+    "url": "https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-5-9600x-3.9ghz-am5-32mb-65w-box-4177299.html"
+  },
+  {
+    "category": "Motherboard",
+    "brand": "ASUS",
+    "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/asus-placa-de-baza-asus-tuf-gaming-b650-plus-wifi-am5-amd-b650-atx-4051303.html"
+  },
+  {
+    "category": "Motherboard",
+    "brand": "ASUS",
+    "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/asus-placa-de-baza-asus-tuf-gaming-b650m-plus-am5-amd-b650-matx-4051330.html"
+  },
+  {
+    "category": "Motherboard",
+    "brand": "MSI",
+    "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/msi-placa-de-baza-msi-b650-gaming-plus-wifi-am5-amd-b650-atx-4117823.html"
+  },
+  {
+    "category": "Motherboard",
+    "brand": "MSI",
+    "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/msi-placa-de-baza-msi-b850-gaming-plus-wifi-amd-b850-am5-ddr5-atx-4197094.html"
+  },
+  {
+    "category": "RAM",
+    "brand": "Kingston",
+    "url": "https://www.evomag.ro/componente-pc-gaming-memorii/kingston-memorie-kingston-fury-beast-32gb-ddr5-6000mhz-cl30-4171182.html"
+  },
+  {
+    "category": "RAM",
+    "brand": "Kingston",
+    "url": "https://www.evomag.ro/componente-pc-gaming-memorii/kingston-memorii-kingston-fury-beast-32gb-ddr5-6000mhz-cl36-dual-channel-kit-4187083.html"
+  },
+  {
+    "category": "RAM",
+    "brand": "Kingston",
+    "url": "https://www.evomag.ro/componente-pc-gaming-memorii/kingston-memorie-kingston-fury-beast-16gb-ddr5-5600mhz-cl40-3838957.html"
+  },
+  {
+    "category": "RAM",
+    "brand": "Kingston",
+    "url": "https://www.evomag.ro/componente-pc-gaming-memorii/kingston-memorie-kingston-fury-beast-16gb-ddr5-6000mhz-cl36-4206143.html"
+  },
+  {
+    "category": "GPU",
+    "brand": "ASUS",
+    "url": "https://www.evomag.ro/componente-pc-gaming-placi-video/asus-placa-video-asus-geforce-rtx-5060-dual-oc-8gb-gddr7-128-bit-dlss-4.0-4224205.html"
+  },
+  {
+    "category": "GPU",
+    "brand": "ASUS",
+    "url": "https://www.evomag.ro/componente-pc-gaming-placi-video/asus-placa-video-asus-geforce-rtx-5070-prime-oc-12gb-gddr7-192-bit-dlss-4.0-4213251.html"
+  },
+  {
+    "category": "GPU",
+    "brand": "MSI",
+    "url": "https://www.evomag.ro/componente-pc-gaming-placi-video/msi-placa-video-msi-geforce-rtx-5060-ventus-2x-oc-8gb-128-bit-gddr7-dlss-4.0-4224190.html"
+  },
+  {
+    "category": "SSD",
+    "brand": "Samsung",
+    "url": "https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/samsung-ssd-samsung-990-pro-1tb-pci-express-4.0-x4-m.2-2280-4031720.html"
+  },
+  {
+    "category": "SSD",
+    "brand": "Samsung",
+    "url": "https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/samsung-ssd-samsung-990-pro-2tb-pci-express-4.0-x4-m.2-2280-4031722.html"
+  },
+  {
+    "category": "SSD",
+    "brand": "Kingston",
+    "url": "https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/kingston-ssd-kingston-nv3-1tb-pci-express-4.0-x4-m.2-2280-4177669.html"
+  },
+  {
+    "category": "PSU",
+    "brand": "be quiet!",
+    "url": "https://www.evomag.ro/componente-pc-gaming-surse-de-alimentare-pc/be-quiet-sursa-be-quiet-pure-power-12-m-650w-bn342-80-plus-gold-full-modulara-pfc-activ-dc-dc-4097631.html"
+  },
+  {
+    "category": "PSU",
+    "brand": "be quiet!",
+    "url": "https://www.evomag.ro/componente-pc-gaming-surse-de-alimentare-pc/be-quiet-sursa-be-quiet-pure-power-12-80-gold-750w-4211230.html"
+  },
+  {
+    "category": "Case",
+    "brand": "ASUS",
+    "url": "https://www.evomag.ro/componente-pc-gaming-carcase/asus-carcasa-asus-prime-ap201-minitower-4073226.html"
+  },
+  {
+    "category": "Case",
+    "brand": "ASUS",
+    "url": "https://www.evomag.ro/componente-pc-gaming-carcase/asus-carcasa-asus-tuf-gaming-gt501-tempered-glass-middletower-negru-3811893.html"
+  },
+  {
+    "category": "Case",
+    "brand": "ASUS",
+    "url": "https://www.evomag.ro/componente-pc-gaming-carcase/asus-carcasa-asus-gt301-tuf-gaming-middle-tower-negru-3802910.html"
+  },
+  {
+    "category": "Cooler",
+    "brand": "Noctua",
+    "url": "https://www.evomag.ro/componente-pc-gaming-coolere-coolere-cpu/noctua-cooler-cpu-noctua-nh-u12s-111755.html"
+  },
+  {
+    "category": "Cooler",
+    "brand": "Noctua",
+    "url": "https://www.evomag.ro/componente-pc-gaming-coolere-coolere-cpu/noctua-cooler-cpu-noctua-nh-d15-dual-fan-786205.html"
+  }
+]

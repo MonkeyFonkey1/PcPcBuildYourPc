@@ -1,0 +1,80 @@
+# Architecture contract
+
+## Direction and transition
+
+Retain the current frontend and backend as a modular monolith. The target extends the existing layered backend rather than reorganizing the repository into a new framework. This document is a target contract, not a claim that today's source already follows it.
+
+Create directories only when real implementation needs them. Refactor one workflow at a time, retaining existing behaviour unless the assigned chapter explicitly fixes it. A file does not need a repository, interface, factory and abstract class merely to satisfy a pattern.
+
+## Backend responsibilities
+
+```text
+src/
+  config/                    Validated configuration and database setup
+  routes/                    Endpoint and middleware wiring
+  controllers/               HTTP translation
+  middleware/                Input validation and request/access policies
+  schemas/                   Joi boundary validation
+  models/                    Mongoose persistence schemas
+  repositories/              MongoDB queries and persistence mapping
+  services/                  Application workflows
+  domain/
+    compatibility/           Pure hardware rules and explanations
+    builds/                  Selection, budget and optimizer contract
+  integrations/
+    icecat/                  Provider client and provider-to-domain mapping
+    retailers/
+      evomag/                Retailer fetching and parsing
+  jobs/                      Scheduling and background task entry points
+  errors/                    Application errors and HTTP mapping
+  types/                     Application-level shared types where necessary
+  app.ts                     Express setup, exported without starting a server
+  server.ts                  Startup, job registration and shutdown
+```
+
+| Layer | May do | Must delegate |
+| --- | --- | --- |
+| Routes | Register handlers and middleware | Business decisions, database access, fetching |
+| Controllers | Read validated input, invoke services, return responses | Selection, compatibility, imports and direct model queries |
+| Services | Coordinate repositories, integrations and domain functions; manage workflow-level transactions | HTTP-specific output, HTML selectors, low-level database queries |
+| Repositories | Query/update models; map persistence records to application types | HTTP handling, scraping, hardware policy |
+| Domain | Evaluate normalized values; return decisions and reason codes | Database queries, network, Express/Mongoose types, process.env and scheduling |
+| Integrations | Fetch/parse provider data and report source errors | Direct catalogue writes, session manipulation and compatibility acceptance |
+| Jobs | Trigger services with configured schedules | Duplicate import or compatibility implementations |
+
+Typical request: route → controller → service → repository/integration/domain.
+
+Typical import: job or protected endpoint → import service → source integration → validated staging/review → repository.
+
+Repository implementations can use Mongoose; domain and application contracts must not expose Mongoose Documents. Integrations return source DTOs or normalized import candidates; the import service decides whether candidates can be published. Avoid circular imports and service-to-controller dependencies.
+
+The existing app.ts starts the server and registers jobs. Splitting it into app/server is Chapter 3 work, not Chapter 1 scaffolding.
+
+## Domain and data boundaries
+
+- Component: identity, category-specific specifications, trust/review status and field provenance.
+- Retailer offer: retailer product identity, associated component, price/currency, availability, successful-check time and import status.
+- Build: selected component/offer references, requirements, owner/session, saved price snapshot and validation result.
+- Import candidate: untrusted external data plus matching/review information; not automatically a verified component.
+
+Exact schemas belong to Chapter 4. Field names above illustrate responsibilities, not a migration specification.
+
+Compatibility returns compatible, incompatible or unknown with machine-readable reasons and readable explanations. The same engine evaluates every build workflow. Unknown critical values block automatic acceptance; manual workflows expose unresolved checks instead of claiming full compatibility.
+
+Store explicit units and normalize once at the integration boundary. In particular, distinguish mm/cm, W, GB and MT/s/MHz. Money in the new model is integer bani plus currency. Source corrections must preserve old values/provenance and an explicit review trail.
+
+## Optimizer boundary
+
+The automatic-build service calls an optimizer with a normalized catalogue snapshot, usable offers, requirements, budget and constraint context. The optimizer returns candidate component/offer references and selection metadata. It does not read MongoDB, fetch prices or create sessions. The service recomputes totals and runs authoritative validation before saving or returning accepted builds.
+
+Chapter 8 implements a straightforward deterministic selector. Later, another optimizer can implement the same contract. A future university optimizer may use Python, but adding a worker, bridge, service or research dependency is deferred until that work is assigned.
+
+## Frontend responsibilities
+
+Preserve the existing screens, navigation, components and CSS Modules approach. Introduce a configured API client, shared domain-facing response types and focused hooks as the corresponding workflows are repaired. Keep request construction and error interpretation out of repeated screen code. Client validation helps users; the server remains authoritative.
+
+Visual design work is Chapter 11. Do not move business rules into React to support a visual change. Do not import backend Mongoose models into the frontend or introduce a monorepo tool/shared-package system without a concrete need and an explicit architecture decision.
+
+## Migration and public exposure
+
+Maintain a documented mapping and rollback/recovery plan for schema/API changes. Preserve old builds and quarantine unverifiable legacy AI data. Implement ownership, administrator authorization and abuse controls with the features that need them; Chapter 10 verifies the combined public configuration rather than postponing all protections until then.

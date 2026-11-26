@@ -1,0 +1,89 @@
+{
+  "method": "Manually transcribed and reviewed from official manufacturer documentation; not an automated manufacturer importer. Exact retailer part codes select each entry.",
+  "reviewed_on": "2026-11-26",
+  "products": {
+    "100-100001015BOX": [
+      {
+        "source": "https://www.amd.com/en/products/processors/desktops/ryzen/7000-series/amd-ryzen-5-7600.html",
+        "fields": {
+          "socket": "AM5",
+          "memory_type": "DDR5",
+          "tdp_w": 65,
+          "stock_cooler_included": true,
+          "max_memory_gb": 128
+        }
+      }
+    ],
+    "NH-U12S": [
+      {
+        "source": "https://www.noctua.at/en/products/nh-u12s/specifications",
+        "fields": {
+          "sockets": [
+            "AM5",
+            "AM4"
+          ],
+          "height_mm": 158,
+          "ram_overhang": false
+        }
+      },
+      {
+        "source": "https://www.noctua.at/en/support/faqs/how-can-i-check-if-my-noctua-cpu-cooler-already-includes-am4-5-mounting-parts",
+        "fields": {
+          "mounting_note": "AM4/AM5 parts included since 2019; confirm the actual box contains them."
+        }
+      }
+    ],
+    "TUF GAMING B650-PLUS WIFI": [
+      {
+        "source": "https://www.asus.com/us/supportonly/tuf%20gaming%20b650-plus%20wifi/helpdesk_cpu/",
+        "fields": {
+          "supported_cpu_mpns": {
+            "100-100001015BOX": "all BIOS versions according to current support table"
+          }
+        }
+      },
+      {
+        "source": "https://dlcdnets.asus.com/pub/ASUS/mb/Socket%20AM5/TUF%20GAMING%20B650-PLUS%20WIFI/E21902_TUF_GAMING_B650-PLUS_WIFI_UM_V3_WEB.pdf",
+        "fields": {
+          "m2_sizes": [
+            "2242",
+            "2260",
+            "2280"
+          ],
+          "m2_pcie": true,
+          "gpu_pcie_slot": true
+        }
+      }
+    ],
+    "AP201 MESH BLACK": [
+      {
+        "source": "https://www.asus.com/product-compare?LevelId=Motherboards-Components-Cases&ProductID=20815%2C10304",
+        "fields": {
+          "motherboard_forms": [
+            "microatx",
+            "miniitx"
+          ],
+          "gpu_max_mm": 338,
+          "cooler_max_mm": 170,
+          "psu_max_mm": 180,
+          "expansion_slots": 4
+        }
+      }
+    ],
+    "90DC0040-B49000": [
+      {
+        "source": "https://www.asus.com/ie/motherboards-components/cases/tuf-gaming/tuf-gaming-gt301/techspec/",
+        "fields": {
+          "motherboard_forms": [
+            "atx"
+          ],
+          "gpu_max_mm": 320,
+          "cooler_max_mm": 160,
+          "psu_max_mm": 160,
+          "expansion_slots": 7,
+          "included_fans": 4
+        }
+      }
+    ]
+  }
+}

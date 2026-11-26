@@ -1,0 +1,1509 @@
+{
+  "checked_at_utc": "2026-11-26T08:49:46.571792+00:00",
+  "method": "Direct HTTP GET; HTML microdata; exact retailer MPN passed to documented Icecat demo API",
+  "limits": [
+    "Small manually selected sample; not full catalogue coverage",
+    "Robots allowance is not a grant of content reuse rights",
+    "One run does not establish long-term scraping reliability",
+    "Brand mappings are supplied for the sample; MPN is extracted from retailer HTML"
+  ],
+  "results": [
+    {
+      "category": "SSD",
+      "brand": "Samsung",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/samsung-ssd-samsung-990-pro-1tb-pci-express-4.0-x4-m.2-2280-4031720.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "SSD Samsung 990 PRO 1TB PCI Express 4.0 x4 M.2 2280",
+      "mpn": "MZ-V9P1T0BW",
+      "price_ron": "1321.99",
+      "availability": "https://schema.org/InStock",
+      "eligible_offer": true,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=Samsung&ProductCode=MZ-V9P1T0BW",
+      "icecat_status": "free_specs_returned",
+      "icecat_id": 101333669,
+      "icecat_title": "Samsung 990 PRO 1 TB M.2 PCI Express 4.0 NVMe V-NAND MLC",
+      "icecat_mpn": "MZ-V9P1T0BW",
+      "feature_count": 38,
+      "features": [
+        {
+          "id": "29389",
+          "name": "NVMe version",
+          "value": "2.0"
+        },
+        {
+          "id": "454",
+          "name": "Security algorithms",
+          "value": "256-bit AES"
+        },
+        {
+          "id": "5586",
+          "name": "SSD capacity",
+          "value": "1 TB"
+        },
+        {
+          "id": "21731",
+          "name": "SSD form factor",
+          "value": "M.2"
+        },
+        {
+          "id": "21",
+          "name": "Interface",
+          "value": "PCI Express 4.0"
+        },
+        {
+          "id": "29388",
+          "name": "NVMe",
+          "value": "Yes"
+        },
+        {
+          "id": "642",
+          "name": "Memory type",
+          "value": "V-NAND MLC"
+        },
+        {
+          "id": "9163",
+          "name": "Component for",
+          "value": "PC/Game console"
+        },
+        {
+          "id": "10340",
+          "name": "Hardware encryption",
+          "value": "Yes"
+        },
+        {
+          "id": "46278",
+          "name": "M.2 SSD size",
+          "value": "2280 (22 x 80 mm)"
+        },
+        {
+          "id": "1644",
+          "name": "Read speed",
+          "value": "7450 MB/s"
+        },
+        {
+          "id": "1645",
+          "name": "Write speed",
+          "value": "6900 MB/s"
+        },
+        {
+          "id": "8271",
+          "name": "Random read (4KB)",
+          "value": "1200000 IOPS"
+        },
+        {
+          "id": "8270",
+          "name": "Random write (4KB)",
+          "value": "1550000 IOPS"
+        },
+        {
+          "id": "16397",
+          "name": "PCI Express interface data lanes",
+          "value": "x4"
+        },
+        {
+          "id": "32365",
+          "name": "DevSlp (device sleep) support",
+          "value": "Yes"
+        },
+        {
+          "id": "6466",
+          "name": "S.M.A.R.T. support",
+          "value": "Yes"
+        },
+        {
+          "id": "8098",
+          "name": "TRIM support",
+          "value": "Yes"
+        },
+        {
+          "id": "533",
+          "name": "Mean time between failures (MTBF)",
+          "value": "1500000 h"
+        },
+        {
+          "id": "5610",
+          "name": "Operating voltage",
+          "value": "3.3 V"
+        },
+        {
+          "id": "9137",
+          "name": "Power consumption (max)",
+          "value": "7.8 W"
+        },
+        {
+          "id": "9138",
+          "name": "Power consumption (average)",
+          "value": "5.4 W"
+        },
+        {
+          "id": "6467",
+          "name": "Power consumption (idle)",
+          "value": "0.05 W"
+        },
+        {
+          "id": "1649",
+          "name": "Width",
+          "value": "80 mm"
+        },
+        {
+          "id": "1650",
+          "name": "Depth",
+          "value": "2.3 mm"
+        },
+        {
+          "id": "1464",
+          "name": "Height",
+          "value": "22 mm"
+        },
+        {
+          "id": "94",
+          "name": "Weight",
+          "value": "9 g"
+        },
+        {
+          "id": "3808",
+          "name": "Package width",
+          "value": "98 mm"
+        },
+        {
+          "id": "3806",
+          "name": "Package depth",
+          "value": "146 mm"
+        },
+        {
+          "id": "3807",
+          "name": "Package height",
+          "value": "24 mm"
+        },
+        {
+          "id": "762",
+          "name": "Package weight",
+          "value": "83 g"
+        },
+        {
+          "id": "4463",
+          "name": "Package type",
+          "value": "Box"
+        },
+        {
+          "id": "1112",
+          "name": "Operating temperature (T-T)",
+          "value": "0 - 70 °C"
+        },
+        {
+          "id": "11437",
+          "name": "Minimum operating temperature",
+          "value": "0 °C"
+        },
+        {
+          "id": "3257",
+          "name": "Maximum operating temperature",
+          "value": "70 °C"
+        },
+        {
+          "id": "3336",
+          "name": "Operating vibration",
+          "value": "1500 G"
+        },
+        {
+          "id": "1637",
+          "name": "Operating shock",
+          "value": "1500 G"
+        },
+        {
+          "id": "45898",
+          "name": "Warranty period",
+          "value": "5 year(s)"
+        }
+      ],
+      "price_crosscheck": "matches_offer_markup"
+    },
+    {
+      "category": "Motherboard",
+      "brand": "ASUS",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/asus-placa-de-baza-asus-tuf-gaming-b650-plus-wifi-am5-amd-b650-atx-4051303.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "Placa de baza ASUS TUF GAMING B650-PLUS WIFI , AM5 , AMD B650 , ATX",
+      "mpn": "TUF GAMING B650-PLUS WIFI",
+      "price_ron": "829.99",
+      "availability": "https://schema.org/InStock",
+      "eligible_offer": true,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=ASUS&ProductCode=TUF+GAMING+B650-PLUS+WIFI",
+      "icecat_status": "free_specs_returned",
+      "icecat_id": 102190576,
+      "icecat_title": "ASUS TUF GAMING B650-PLUS WIFI AMD B650 Socket AM5 ATX",
+      "icecat_mpn": "90MB1BZ0-M0EAY0",
+      "feature_count": 67,
+      "features": [
+        {
+          "id": "1013",
+          "name": "Processor manufacturer",
+          "value": "AMD"
+        },
+        {
+          "id": "2325",
+          "name": "Processor socket",
+          "value": "Socket AM5"
+        },
+        {
+          "id": "1828",
+          "name": "Compatible processor series",
+          "value": "AMD Ryzen 7000 Series"
+        },
+        {
+          "id": "7443",
+          "name": "Supported processor sockets",
+          "value": "Socket AM5"
+        },
+        {
+          "id": "7482",
+          "name": "Supported memory types",
+          "value": "DDR5-SDRAM"
+        },
+        {
+          "id": "18674",
+          "name": "Number of memory slots",
+          "value": "4"
+        },
+        {
+          "id": "10042",
+          "name": "Memory slots type",
+          "value": "DIMM"
+        },
+        {
+          "id": "7788",
+          "name": "Memory channels",
+          "value": "Dual-channel"
+        },
+        {
+          "id": "48433",
+          "name": "ECC сompatibility",
+          "value": "ECC & Non-ECC"
+        },
+        {
+          "id": "7389",
+          "name": "Supported memory clock speeds",
+          "value": "4800,5000,5200,5400,5600,5800,6000,6200,6400,6600,6800,7000,7200,7600 MHz"
+        },
+        {
+          "id": "1452",
+          "name": "Maximum internal memory",
+          "value": "128 GB"
+        },
+        {
+          "id": "7925",
+          "name": "Unbuffered memory",
+          "value": "Yes"
+        },
+        {
+          "id": "16118",
+          "name": "Supported storage drive types",
+          "value": "HDD & SSD"
+        },
+        {
+          "id": "19205",
+          "name": "Supported storage drive interfaces",
+          "value": "M.2, SATA III"
+        },
+        {
+          "id": "9991",
+          "name": "Number of storage drives supported",
+          "value": "7"
+        },
+        {
+          "id": "7335",
+          "name": "RAID support",
+          "value": "Yes"
+        },
+        {
+          "id": "1470",
+          "name": "RAID levels",
+          "value": "0, 1, 10"
+        },
+        {
+          "id": "2926",
+          "name": "Parallel processing technology support",
+          "value": "Not supported"
+        },
+        {
+          "id": "9997",
+          "name": "On-board graphics card",
+          "value": "No"
+        },
+        {
+          "id": "2817",
+          "name": "USB 2.0 connectors",
+          "value": "2"
+        },
+        {
+          "id": "7757",
+          "name": "USB 3.2 Gen 1 (3.1 Gen 1) connectors",
+          "value": "2"
+        },
+        {
+          "id": "7826",
+          "name": "Number of SATA III connectors",
+          "value": "4"
+        },
+        {
+          "id": "3044",
+          "name": "Front panel audio connector",
+          "value": "Yes"
+        },
+        {
+          "id": "2823",
+          "name": "ATX Power connector (24-pin)",
+          "value": "Yes"
+        },
+        {
+          "id": "2821",
+          "name": "CPU fan connector",
+          "value": "Yes"
+        },
+        {
+          "id": "2829",
+          "name": "Number of chassis fan connectors",
+          "value": "4"
+        },
+        {
+          "id": "7181",
+          "name": "EPS power connector (8-pin)",
+          "value": "Yes"
+        },
+        {
+          "id": "2822",
+          "name": "Number of COM connectors",
+          "value": "1"
+        },
+        {
+          "id": "21031",
+          "name": "Thunderbolt headers",
+          "value": "1"
+        },
+        {
+          "id": "36437",
+          "name": "RGB LED pin header",
+          "value": "Yes"
+        },
+        {
+          "id": "2308",
+          "name": "USB 2.0 ports quantity",
+          "value": "4"
+        },
+        {
+          "id": "22703",
+          "name": "USB 3.2 Gen 2 (3.1 Gen 2) Type-A ports quantity",
+          "value": "2"
+        },
+        {
+          "id": "22704",
+          "name": "USB 3.2 Gen 2 (3.1 Gen 2) Type-C ports quantity",
+          "value": "1"
+        },
+        {
+          "id": "38601",
+          "name": "USB 3.2 Gen 2x2 Type-C ports quantity",
+          "value": "1"
+        },
+        {
+          "id": "2312",
+          "name": "Ethernet LAN (RJ-45) ports",
+          "value": "1"
+        },
+        {
+          "id": "3566",
+          "name": "HDMI ports quantity",
+          "value": "1"
+        },
+        {
+          "id": "6611",
+          "name": "DisplayPorts quantity",
+          "value": "1"
+        },
+        {
+          "id": "2313",
+          "name": "Headphone outputs",
+          "value": "1"
+        },
+        {
+          "id": "1344",
+          "name": "Line-in",
+          "value": "Yes"
+        },
+        {
+          "id": "2314",
+          "name": "Microphone in",
+          "value": "Yes"
+        },
+        {
+          "id": "2315",
+          "name": "S/PDIF out port",
+          "value": "No"
+        },
+        {
+          "id": "1347",
+          "name": "Ethernet LAN",
+          "value": "Yes"
+        },
+        {
+          "id": "7484",
+          "name": "Ethernet interface type",
+          "value": "2.5 Gigabit Ethernet"
+        },
+        {
+          "id": "3239",
+          "name": "Wi-Fi",
+          "value": "Yes"
+        },
+        {
+          "id": "24993",
+          "name": "Top Wi-Fi standard",
+          "value": "Wi-Fi 6 (802.11ax)"
+        },
+        {
+          "id": "432",
+          "name": "Wi-Fi standards",
+          "value": "802.11a, 802.11b, 802.11g, Wi-Fi 4 (802.11n), Wi-Fi 5 (802.11ac), Wi-Fi 6 (802.11ax)"
+        },
+        {
+          "id": "2183",
+          "name": "Bluetooth",
+          "value": "Yes"
+        },
+        {
+          "id": "1208",
+          "name": "Bluetooth version",
+          "value": "5.2"
+        },
+        {
+          "id": "436",
+          "name": "Motherboard chipset",
+          "value": "AMD B650"
+        },
+        {
+          "id": "2197",
+          "name": "Audio output channels",
+          "value": "7.1 channels"
+        },
+        {
+          "id": "1766",
+          "name": "Product colour",
+          "value": "Black"
+        },
+        {
+          "id": "9163",
+          "name": "Component for",
+          "value": "PC"
+        },
+        {
+          "id": "1262",
+          "name": "Motherboard form factor",
+          "value": "ATX"
+        },
+        {
+          "id": "9001",
+          "name": "Motherboard chipset family",
+          "value": "AMD"
+        },
+        {
+          "id": "40173",
+          "name": "PCI Express x1 (Gen 4.x) slots",
+          "value": "2"
+        },
+        {
+          "id": "40174",
+          "name": "PCI Express x16 (Gen 4.x) slots",
+          "value": "2"
+        },
+        {
+          "id": "20894",
+          "name": "Number of M.2 (M) slots",
+          "value": "3"
+        },
+        {
+          "id": "1829",
+          "name": "BIOS type",
+          "value": "UEFI AMI"
+        },
+        {
+          "id": "1056",
+          "name": "BIOS memory size",
+          "value": "256 Mbit"
+        },
+        {
+          "id": "3808",
+          "name": "Package width",
+          "value": "338 mm"
+        },
+        {
+          "id": "3806",
+          "name": "Package depth",
+          "value": "273 mm"
+        },
+        {
+          "id": "3807",
+          "name": "Package height",
+          "value": "68 mm"
+        },
+        {
+          "id": "762",
+          "name": "Package weight",
+          "value": "1.36 kg"
+        },
+        {
+          "id": "1649",
+          "name": "Width",
+          "value": "305 mm"
+        },
+        {
+          "id": "1650",
+          "name": "Depth",
+          "value": "244 mm"
+        },
+        {
+          "id": "1464",
+          "name": "Height",
+          "value": "50 mm"
+        },
+        {
+          "id": "94",
+          "name": "Weight",
+          "value": "1.2 kg"
+        }
+      ],
+      "price_crosscheck": "matches_offer_markup"
+    },
+    {
+      "category": "Motherboard",
+      "brand": "MSI",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/msi-placa-de-baza-msi-b650-gaming-plus-wifi-am5-amd-b650-atx-4117823.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "Placa de baza MSI B650 GAMING PLUS WIFI, AM5, AMD B650, ATX",
+      "mpn": "B650 GAMING PLUS WIFI",
+      "price_ron": "909.99",
+      "availability": "https://schema.org/OutOfStock",
+      "eligible_offer": false,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=MSI&ProductCode=B650+GAMING+PLUS+WIFI",
+      "icecat_status": "free_specs_returned",
+      "icecat_id": 112160818,
+      "icecat_title": "MSI B650 GAMING PLUS WIFI motherboard AMD B650 Socket AM5 ATX",
+      "icecat_mpn": "B650 GAMING PLUS WIFI",
+      "feature_count": 60,
+      "features": [
+        {
+          "id": "1013",
+          "name": "Processor manufacturer",
+          "value": "AMD"
+        },
+        {
+          "id": "2325",
+          "name": "Processor socket",
+          "value": "Socket AM5"
+        },
+        {
+          "id": "1828",
+          "name": "Compatible processor series",
+          "value": "AMD Ryzen 7000 Series"
+        },
+        {
+          "id": "7443",
+          "name": "Supported processor sockets",
+          "value": "Socket AM5"
+        },
+        {
+          "id": "7482",
+          "name": "Supported memory types",
+          "value": "DDR5-SDRAM"
+        },
+        {
+          "id": "18674",
+          "name": "Number of memory slots",
+          "value": "4"
+        },
+        {
+          "id": "48433",
+          "name": "ECC сompatibility",
+          "value": "Non-ECC"
+        },
+        {
+          "id": "7389",
+          "name": "Supported memory clock speeds",
+          "value": "4800,5000,5200,5400,5600,5800,6000,6200,6400 MHz"
+        },
+        {
+          "id": "45388",
+          "name": "Supported memory clock speed (max)",
+          "value": "6000 MHz"
+        },
+        {
+          "id": "1452",
+          "name": "Maximum internal memory",
+          "value": "192 GB"
+        },
+        {
+          "id": "19205",
+          "name": "Supported storage drive interfaces",
+          "value": "M.2, SATA"
+        },
+        {
+          "id": "9991",
+          "name": "Number of storage drives supported",
+          "value": "6"
+        },
+        {
+          "id": "7335",
+          "name": "RAID support",
+          "value": "Yes"
+        },
+        {
+          "id": "1470",
+          "name": "RAID levels",
+          "value": "0, 1, 10"
+        },
+        {
+          "id": "2926",
+          "name": "Parallel processing technology support",
+          "value": "Not supported"
+        },
+        {
+          "id": "9997",
+          "name": "On-board graphics card",
+          "value": "No"
+        },
+        {
+          "id": "2817",
+          "name": "USB 2.0 connectors",
+          "value": "4"
+        },
+        {
+          "id": "7757",
+          "name": "USB 3.2 Gen 1 (3.1 Gen 1) connectors",
+          "value": "2"
+        },
+        {
+          "id": "22431",
+          "name": "USB 3.2 Gen 2 (3.1 Gen 2) connectors",
+          "value": "1"
+        },
+        {
+          "id": "7826",
+          "name": "Number of SATA III connectors",
+          "value": "4"
+        },
+        {
+          "id": "3044",
+          "name": "Front panel audio connector",
+          "value": "Yes"
+        },
+        {
+          "id": "26517",
+          "name": "Front panel connector",
+          "value": "Yes"
+        },
+        {
+          "id": "2823",
+          "name": "ATX Power connector (24-pin)",
+          "value": "Yes"
+        },
+        {
+          "id": "2821",
+          "name": "CPU fan connector",
+          "value": "Yes"
+        },
+        {
+          "id": "2828",
+          "name": "Chassis intrusion connector",
+          "value": "Yes"
+        },
+        {
+          "id": "22701",
+          "name": "USB 3.2 Gen 1 (3.1 Gen 1) Type-A ports quantity",
+          "value": "4"
+        },
+        {
+          "id": "22703",
+          "name": "USB 3.2 Gen 2 (3.1 Gen 2) Type-A ports quantity",
+          "value": "3"
+        },
+        {
+          "id": "38601",
+          "name": "USB 3.2 Gen 2x2 Type-C ports quantity",
+          "value": "1"
+        },
+        {
+          "id": "2312",
+          "name": "Ethernet LAN (RJ-45) ports",
+          "value": "1"
+        },
+        {
+          "id": "3566",
+          "name": "HDMI ports quantity",
+          "value": "1"
+        },
+        {
+          "id": "5452",
+          "name": "HDMI version",
+          "value": "2.1"
+        },
+        {
+          "id": "2313",
+          "name": "Headphone outputs",
+          "value": "1"
+        },
+        {
+          "id": "1344",
+          "name": "Line-in",
+          "value": "Yes"
+        },
+        {
+          "id": "2314",
+          "name": "Microphone in",
+          "value": "Yes"
+        },
+        {
+          "id": "1347",
+          "name": "Ethernet LAN",
+          "value": "Yes"
+        },
+        {
+          "id": "7484",
+          "name": "Ethernet interface type",
+          "value": "2.5 Gigabit Ethernet"
+        },
+        {
+          "id": "3143",
+          "name": "LAN controller",
+          "value": "Realtek RTL8125B"
+        },
+        {
+          "id": "3239",
+          "name": "Wi-Fi",
+          "value": "Yes"
+        },
+        {
+          "id": "24993",
+          "name": "Top Wi-Fi standard",
+          "value": "Wi-Fi 6 (802.11ax)"
+        },
+        {
+          "id": "432",
+          "name": "Wi-Fi standards",
+          "value": "802.11a, 802.11b, 802.11g, Wi-Fi 4 (802.11n), Wi-Fi 5 (802.11ac), Wi-Fi 6 (802.11ax)"
+        },
+        {
+          "id": "2183",
+          "name": "Bluetooth",
+          "value": "Yes"
+        },
+        {
+          "id": "1208",
+          "name": "Bluetooth version",
+          "value": "5.3"
+        },
+        {
+          "id": "436",
+          "name": "Motherboard chipset",
+          "value": "AMD B650"
+        },
+        {
+          "id": "25338",
+          "name": "Audio chip",
+          "value": "Realtek ALC897"
+        },
+        {
+          "id": "2197",
+          "name": "Audio output channels",
+          "value": "7.1 channels"
+        },
+        {
+          "id": "1766",
+          "name": "Product colour",
+          "value": "Black"
+        },
+        {
+          "id": "7929",
+          "name": "PC health monitoring",
+          "value": "Fan"
+        },
+        {
+          "id": "9163",
+          "name": "Component for",
+          "value": "PC"
+        },
+        {
+          "id": "1262",
+          "name": "Motherboard form factor",
+          "value": "ATX"
+        },
+        {
+          "id": "9001",
+          "name": "Motherboard chipset family",
+          "value": "AMD"
+        },
+        {
+          "id": "7986",
+          "name": "Windows operating systems supported",
+          "value": "Windows 11 x64"
+        },
+        {
+          "id": "6256",
+          "name": "PCI Express x16 slots",
+          "value": "2"
+        },
+        {
+          "id": "15790",
+          "name": "PCI Express x16 (Gen 3.x) slots",
+          "value": "1"
+        },
+        {
+          "id": "40174",
+          "name": "PCI Express x16 (Gen 4.x) slots",
+          "value": "2"
+        },
+        {
+          "id": "20894",
+          "name": "Number of M.2 (M) slots",
+          "value": "2"
+        },
+        {
+          "id": "1829",
+          "name": "BIOS type",
+          "value": "UEFI AMI"
+        },
+        {
+          "id": "1056",
+          "name": "BIOS memory size",
+          "value": "256 Mbit"
+        },
+        {
+          "id": "6792",
+          "name": "ACPI version",
+          "value": "6.4"
+        },
+        {
+          "id": "1649",
+          "name": "Width",
+          "value": "243.8 mm"
+        },
+        {
+          "id": "1650",
+          "name": "Depth",
+          "value": "304.8 mm"
+        }
+      ],
+      "price_crosscheck": "matches_offer_markup"
+    },
+    {
+      "category": "CPU",
+      "brand": "AMD",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-7-9700x-3.8ghz-am5-32mb-65w-box-4177297.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "Procesor AMD Ryzen 7 9700X 3.8GHz, AM5, 32MB, 65W (Box)",
+      "mpn": "100-100001404WOF",
+      "price_ron": "1561.99",
+      "availability": "https://schema.org/InStock",
+      "eligible_offer": true,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=AMD&ProductCode=100-100001404WOF",
+      "icecat_status": "unavailable",
+      "icecat_http": 403,
+      "icecat_error": {
+        "StatusCode": 9,
+        "Code": 403,
+        "Error": "Forbidden",
+        "Message": "To access Full Icecat content, an app_key is required. Full Icecat users can find it on their My Profile page."
+      },
+      "price_crosscheck": "matches_offer_markup"
+    },
+    {
+      "category": "RAM",
+      "brand": "Kingston",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-memorii/kingston-memorie-kingston-fury-beast-32gb-ddr5-6000mhz-cl30-4171182.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "Memorie Kingston FURY Beast 32GB DDR5 6000MHz CL30",
+      "mpn": "KF560C30BBE-32",
+      "price_ron": "4233.99",
+      "availability": "https://schema.org/InStock",
+      "eligible_offer": true,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=Kingston&ProductCode=KF560C30BBE-32",
+      "icecat_status": "free_specs_returned",
+      "icecat_id": 119864540,
+      "icecat_title": "Kingston Technology FURY Beast 32GB 6000MT/s DDR5 CL30 DIMM Black EXPO",
+      "icecat_mpn": "KF560C30BBE-32",
+      "feature_count": 35,
+      "features": [
+        {
+          "id": "44495",
+          "name": "On-Die ECC",
+          "value": "Yes"
+        },
+        {
+          "id": "1635",
+          "name": "CAS latency",
+          "value": "30"
+        },
+        {
+          "id": "11381",
+          "name": "Internal memory",
+          "value": "32 GB"
+        },
+        {
+          "id": "16023",
+          "name": "Memory layout (modules x size)",
+          "value": "1 x 32 GB"
+        },
+        {
+          "id": "427",
+          "name": "Internal memory type",
+          "value": "DDR5"
+        },
+        {
+          "id": "37536",
+          "name": "Memory data transfer rate",
+          "value": "6000 MT/s"
+        },
+        {
+          "id": "9163",
+          "name": "Component for",
+          "value": "PC"
+        },
+        {
+          "id": "7696",
+          "name": "Memory form factor",
+          "value": "288-pin DIMM"
+        },
+        {
+          "id": "1628",
+          "name": "ECC",
+          "value": "No"
+        },
+        {
+          "id": "38209",
+          "name": "Buffered memory type",
+          "value": "Unregistered (unbuffered)"
+        },
+        {
+          "id": "6266",
+          "name": "Memory voltage",
+          "value": "1.35 V"
+        },
+        {
+          "id": "46092",
+          "name": "AMD Extended Profiles for Overclocking (EXPO)",
+          "value": "Yes"
+        },
+        {
+          "id": "46093",
+          "name": "AMD Extended Profiles for Overclocking (EXPO) version",
+          "value": "1.0"
+        },
+        {
+          "id": "7333",
+          "name": "SPD profile",
+          "value": "Yes"
+        },
+        {
+          "id": "1766",
+          "name": "Product colour",
+          "value": "Black"
+        },
+        {
+          "id": "6392",
+          "name": "Cooling type",
+          "value": "Heatsink"
+        },
+        {
+          "id": "1634",
+          "name": "Lead plating",
+          "value": "Gold"
+        },
+        {
+          "id": "3709",
+          "name": "Backlight",
+          "value": "No"
+        },
+        {
+          "id": "34174",
+          "name": "JEDEC standard",
+          "value": "Yes"
+        },
+        {
+          "id": "1112",
+          "name": "Operating temperature (T-T)",
+          "value": "0 - 85 °C"
+        },
+        {
+          "id": "757",
+          "name": "Storage temperature (T-T)",
+          "value": "-55 - 100 °C"
+        },
+        {
+          "id": "1649",
+          "name": "Width",
+          "value": "6.62 mm"
+        },
+        {
+          "id": "1650",
+          "name": "Depth",
+          "value": "133.3 mm"
+        },
+        {
+          "id": "1464",
+          "name": "Height",
+          "value": "34.9 mm"
+        },
+        {
+          "id": "94",
+          "name": "Weight",
+          "value": "34.59 g"
+        },
+        {
+          "id": "3808",
+          "name": "Package width",
+          "value": "57.1 mm"
+        },
+        {
+          "id": "3806",
+          "name": "Package depth",
+          "value": "14 mm"
+        },
+        {
+          "id": "3807",
+          "name": "Package height",
+          "value": "171.4 mm"
+        },
+        {
+          "id": "762",
+          "name": "Package weight",
+          "value": "54.1 g"
+        },
+        {
+          "id": "22659",
+          "name": "Products per master (outer) case",
+          "value": "25 pc(s)"
+        },
+        {
+          "id": "4457",
+          "name": "Master (outer) case width",
+          "value": "196.8 mm"
+        },
+        {
+          "id": "22658",
+          "name": "Master (outer) case length",
+          "value": "311.1 mm"
+        },
+        {
+          "id": "4456",
+          "name": "Master (outer) case height",
+          "value": "61 mm"
+        },
+        {
+          "id": "19016",
+          "name": "Master (outer) case gross weight",
+          "value": "1.5 kg"
+        },
+        {
+          "id": "3294",
+          "name": "Country of origin",
+          "value": "China, Taiwan"
+        }
+      ],
+      "price_crosscheck": "matches_offer_markup"
+    },
+    {
+      "category": "PSU",
+      "brand": "be quiet!",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-surse-de-alimentare-pc/be-quiet-sursa-be-quiet-pure-power-12-m-650w-bn342-80-plus-gold-full-modulara-pfc-activ-dc-dc-4097631.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "Sursa be quiet! Pure Power 12 M , 650W , BN342 , 80 PLUS® Gold , Full modulara , PFC Activ , DC-DC",
+      "mpn": "BN342",
+      "price_ron": "657.99",
+      "availability": "https://schema.org/InStock",
+      "eligible_offer": true,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=be+quiet%21&ProductCode=BN342",
+      "icecat_status": "free_specs_returned",
+      "icecat_id": 108441139,
+      "icecat_title": "be quiet! Pure Power 12 M power supply unit 650 W 20+4 pin ATX ATX Black",
+      "icecat_mpn": "BN342",
+      "feature_count": 64,
+      "features": [
+        {
+          "id": "10713",
+          "name": "Total power",
+          "value": "650 W"
+        },
+        {
+          "id": "2165",
+          "name": "Peak power",
+          "value": "720 W"
+        },
+        {
+          "id": "8491",
+          "name": "AC input voltage",
+          "value": "100 - 240 V"
+        },
+        {
+          "id": "8484",
+          "name": "AC input frequency",
+          "value": "50 - 60 Hz"
+        },
+        {
+          "id": "3377",
+          "name": "Input current",
+          "value": "10/5 A"
+        },
+        {
+          "id": "7557",
+          "name": "Power factor",
+          "value": "0.98"
+        },
+        {
+          "id": "8111",
+          "name": "Power Factor Correction (PFC) type",
+          "value": "Active"
+        },
+        {
+          "id": "8119",
+          "name": "Combined power (+3.3V)",
+          "value": "120 W"
+        },
+        {
+          "id": "8120",
+          "name": "Combined power (+12V)",
+          "value": "650 W"
+        },
+        {
+          "id": "8121",
+          "name": "Combined power (+5V)",
+          "value": "120 W"
+        },
+        {
+          "id": "8122",
+          "name": "Combined power (-12V)",
+          "value": "3.6 W"
+        },
+        {
+          "id": "8123",
+          "name": "Combined power (+5Vsb)",
+          "value": "15 W"
+        },
+        {
+          "id": "8124",
+          "name": "Max output current (+3.3V)",
+          "value": "20 A"
+        },
+        {
+          "id": "9642",
+          "name": "Max output current (+12V1)",
+          "value": "32 A"
+        },
+        {
+          "id": "9641",
+          "name": "Max output current (+12V2)",
+          "value": "28 A"
+        },
+        {
+          "id": "8126",
+          "name": "Max output current (+5V)",
+          "value": "20 A"
+        },
+        {
+          "id": "8127",
+          "name": "Max output current (-12V)",
+          "value": "0.3 A"
+        },
+        {
+          "id": "8128",
+          "name": "Max output current (+5Vsb)",
+          "value": "3 A"
+        },
+        {
+          "id": "5676",
+          "name": "Efficiency",
+          "value": "92.7%"
+        },
+        {
+          "id": "26398",
+          "name": "Power Good signal delay range",
+          "value": "100 - 150 ms"
+        },
+        {
+          "id": "7370",
+          "name": "Power protection features",
+          "value": "Over current, Over power, Over voltage, Overheating, Short circuit"
+        },
+        {
+          "id": "6945",
+          "name": "Motherboard power connector",
+          "value": "20+4 pin ATX"
+        },
+        {
+          "id": "24870",
+          "name": "Motherboard power cable length",
+          "value": "55 cm"
+        },
+        {
+          "id": "7178",
+          "name": "Number of SATA power connectors",
+          "value": "5"
+        },
+        {
+          "id": "9994",
+          "name": "Number of PATA power connectors",
+          "value": "2"
+        },
+        {
+          "id": "26029",
+          "name": "SATA power cable length",
+          "value": "500,650,800,950 mm"
+        },
+        {
+          "id": "7180",
+          "name": "Peripheral (Molex) power connectors (4-pin)",
+          "value": "1"
+        },
+        {
+          "id": "26031",
+          "name": "Peripheral (Molex) power cable length",
+          "value": "550 mm"
+        },
+        {
+          "id": "40394",
+          "name": "EPS power connector (4+4 pin)",
+          "value": "Yes"
+        },
+        {
+          "id": "7695",
+          "name": "PCI Express power connectors (6+2 pin)",
+          "value": "2"
+        },
+        {
+          "id": "7624",
+          "name": "CPU P4 connector (4-pin)",
+          "value": "1"
+        },
+        {
+          "id": "7182",
+          "name": "ATX power connector (20+4 pin)",
+          "value": "Yes"
+        },
+        {
+          "id": "2846",
+          "name": "PCI Express connector",
+          "value": "Yes"
+        },
+        {
+          "id": "8529",
+          "name": "Cabling type",
+          "value": "Fully-Modular"
+        },
+        {
+          "id": "8110",
+          "name": "80 PLUS certification",
+          "value": "80 PLUS Gold"
+        },
+        {
+          "id": "2585",
+          "name": "Purpose",
+          "value": "PC"
+        },
+        {
+          "id": "34322",
+          "name": "Power supply unit (PSU) form factor",
+          "value": "ATX"
+        },
+        {
+          "id": "8107",
+          "name": "ATX version",
+          "value": "3.1"
+        },
+        {
+          "id": "8108",
+          "name": "EPS version",
+          "value": "2.92"
+        },
+        {
+          "id": "1793",
+          "name": "Noise level",
+          "value": "19.9 dB"
+        },
+        {
+          "id": "533",
+          "name": "Mean time between failures (MTBF)",
+          "value": "100000 h"
+        },
+        {
+          "id": "1766",
+          "name": "Product colour",
+          "value": "Black"
+        },
+        {
+          "id": "6392",
+          "name": "Cooling type",
+          "value": "Active"
+        },
+        {
+          "id": "7385",
+          "name": "Fan diameter",
+          "value": "12 cm"
+        },
+        {
+          "id": "4539",
+          "name": "Number of fans",
+          "value": "1 fan(s)"
+        },
+        {
+          "id": "8109",
+          "name": "Fan location",
+          "value": "Top"
+        },
+        {
+          "id": "1861",
+          "name": "Illumination",
+          "value": "No"
+        },
+        {
+          "id": "6306",
+          "name": "On/off switch",
+          "value": "Yes"
+        },
+        {
+          "id": "1112",
+          "name": "Operating temperature (T-T)",
+          "value": "0 - 40 °C"
+        },
+        {
+          "id": "1830",
+          "name": "Cables included",
+          "value": "PATA, PCIe, Peripheral (Molex), SATA"
+        },
+        {
+          "id": "48024",
+          "name": "Compliance certificates",
+          "value": "RoHS"
+        },
+        {
+          "id": "1649",
+          "name": "Width",
+          "value": "160 mm"
+        },
+        {
+          "id": "1650",
+          "name": "Depth",
+          "value": "150 mm"
+        },
+        {
+          "id": "1464",
+          "name": "Height",
+          "value": "86 mm"
+        },
+        {
+          "id": "4463",
+          "name": "Package type",
+          "value": "Box"
+        },
+        {
+          "id": "42512",
+          "name": "Sustainability compliance",
+          "value": "Yes"
+        },
+        {
+          "id": "42513",
+          "name": "Sustainability certificates",
+          "value": "ENERGY STAR, ErP"
+        },
+        {
+          "id": "45898",
+          "name": "Warranty period",
+          "value": "10 year(s)"
+        },
+        {
+          "id": "10760",
+          "name": "Screws included",
+          "value": "Yes"
+        },
+        {
+          "id": "10715",
+          "name": "Number of screws",
+          "value": "5"
+        },
+        {
+          "id": "32372",
+          "name": "Cable ties included",
+          "value": "Yes"
+        },
+        {
+          "id": "17594",
+          "name": "Noise level (silent mode, <30%)",
+          "value": "8.1 dB"
+        },
+        {
+          "id": "17592",
+          "name": "Noise level (quiet mode, 50%)",
+          "value": "9.1 dB"
+        },
+        {
+          "id": "17593",
+          "name": "Noise level (full-load mode, 100%)",
+          "value": "19.9 dB"
+        }
+      ],
+      "price_crosscheck": "matches_offer_markup"
+    },
+    {
+      "category": "Case",
+      "brand": "ASUS",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-carcase/asus-carcasa-asus-prime-ap201-minitower-4073226.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "Carcasa ASUS Prime AP201, MiniTower",
+      "mpn": "AP201 MESH BLACK",
+      "price_ron": "433.99",
+      "availability": "https://schema.org/InStock",
+      "eligible_offer": true,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=ASUS&ProductCode=AP201+MESH+BLACK",
+      "icecat_status": "unavailable",
+      "icecat_http": 404,
+      "icecat_error": {
+        "StatusCode": 8,
+        "Code": 404,
+        "Error": "Not Found",
+        "Message": "The requested product is not present in the Icecat database"
+      },
+      "price_crosscheck": "matches_offer_markup"
+    },
+    {
+      "category": "Cooler",
+      "brand": "Noctua",
+      "retailer_url": "https://www.evomag.ro/componente-pc-gaming-coolere-coolere-cpu/noctua-cooler-cpu-noctua-nh-d15-dual-fan-786205.html",
+      "robots_allowed": true,
+      "retailer_status": "parsed",
+      "title": "Cooler CPU Noctua NH-D15 (dual fan)",
+      "mpn": "CPNTD15",
+      "price_ron": "516.99",
+      "availability": "https://schema.org/InStock",
+      "eligible_offer": true,
+      "icecat_url": "https://live.icecat.biz/api?lang=EN&shopname=openicecat-live&Brand=Noctua&ProductCode=CPNTD15",
+      "icecat_status": "unavailable",
+      "icecat_http": 404,
+      "icecat_error": {
+        "StatusCode": 8,
+        "Code": 404,
+        "Error": "Not Found",
+        "Message": "The requested product is not present in the Icecat database"
+      },
+      "price_crosscheck": "matches_offer_markup"
+    }
+  ],
+  "summary": {
+    "samples": 8,
+    "retailer_parsed": 8,
+    "free_icecat_matches": 5,
+    "in_stock": 7
+  }
+}
