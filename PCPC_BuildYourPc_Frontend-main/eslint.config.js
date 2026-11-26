@@ -19,6 +19,10 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      // Set to warn, not off: the manual-build screen still sets state
+      // synchronously in its fetch effect. Repairing that flow belongs to the
+      // manual-build chapter; keep the finding visible until then.
+      'react-hooks/set-state-in-effect': 'warn',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

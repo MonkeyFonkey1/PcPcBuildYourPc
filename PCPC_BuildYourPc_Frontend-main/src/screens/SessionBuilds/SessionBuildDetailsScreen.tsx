@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import axios from "axios";
+import apiClient from "../../api/client";
 import styles from "./SessionBuildDetailsScreen.module.css";
 
 interface ComponentType {
@@ -23,8 +23,8 @@ function SessionBuildDetailsScreen() {
       if (!sessionId || !buildId) return;
 
       try {
-        const response = await axios.get(
-          `http://localhost:3000/api/session-builds/${sessionId}/builds/${buildId}`
+        const response = await apiClient.get(
+          `/api/session-builds/${sessionId}/builds/${buildId}`
         );
 
         const build = response.data;

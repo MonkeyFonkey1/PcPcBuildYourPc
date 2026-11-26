@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import axios from "axios";
+import apiClient from "../../api/client";
 import styles from "./ManualBuildScreen.module.css";
 import CustomButton from "../../components/CustomButton/CustomButton";
 import { useNavigate } from "react-router-dom";
@@ -52,7 +52,7 @@ function ManualBuildScreen() {
         endpoint = `/api/components/search?type=${currentType}&sessionId=${sessionId}`;
       }
 
-      const response = await axios.get(`http://localhost:3000${endpoint}`);
+      const response = await apiClient.get(endpoint);
       setAvailableComponents(response.data);
     } catch (err) {
       console.error("Error fetching compatible components:", err);
@@ -99,10 +99,9 @@ function ManualBuildScreen() {
     };
 
     try {
-      await axios.post(
-        `http://localhost:3000/api/session-builds/${sessionId}/builds`,
-        build,
-        { withCredentials: true }
+      await apiClient.post(
+        `/api/session-builds/${sessionId}/builds`,
+        build
       );
       alert("✅ Build saved successfully!");
       navigate("/");

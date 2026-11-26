@@ -1,7 +1,5 @@
 import OpenAI from 'openai';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { getConfig } from '../config/env';
 
 let openai: OpenAI | null = null;
 
@@ -13,7 +11,7 @@ export class OpenAIConfigurationError extends Error {
 }
 
 function getOpenAIClient(): OpenAI {
-    const apiKey = process.env.OPENAI_API_KEY?.trim();
+    const apiKey = getConfig().openaiApiKey;
     if (!apiKey) throw new OpenAIConfigurationError();
 
     openai ??= new OpenAI({ apiKey });
@@ -82,7 +80,7 @@ export async function getRecommendedParts(budget: number, preferences: string): 
     `;
 
     const response = await openai.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-3.5-turbo',
+        model: getConfig().openaiModel,
         messages: [
             { role: 'system', content: 'You are a PC building assistant.' },
             { role: 'user', content: prompt }
@@ -129,7 +127,7 @@ export async function getComponentDetails(componentType: string, modelName: stri
     `;
 
     const response = await openai.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-3.5-turbo',
+        model: getConfig().openaiModel,
         messages: [
             { role: 'system', content: 'You are a PC building assistant.' },
             { role: 'user', content: prompt }
@@ -166,7 +164,7 @@ export async function getReplacementComponent(componentType: string, currentComp
     `;
 
     const response = await openai.chat.completions.create({
-        model: process.env.OPENAI_MODEL || 'gpt-3.5-turbo',
+        model: getConfig().openaiModel,
         messages: [
             { role: 'system', content: 'You are a PC building assistant.' },
             { role: 'user', content: prompt }

@@ -1,0 +1,30 @@
+name: verify
+
+on:
+  push:
+    branches: [main, aftermarket]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.13.0
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: PCPC_BuildYourPC_Backend-main
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: PCPC_BuildYourPc_Frontend-main
+
+      - name: Run verification (backend tests + build, frontend build + lint)
+        run: npm run verify
+
+      # The isolated backend tests need no MongoDB; the frontend build needs no backend.
+      # CI therefore runs without any credentials, paid services or live retailer access.

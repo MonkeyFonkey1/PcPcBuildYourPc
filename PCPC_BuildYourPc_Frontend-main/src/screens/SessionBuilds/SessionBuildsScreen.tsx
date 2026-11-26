@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import apiClient from "../../api/client";
 import styles from "./SessionBuildsScreen.module.css";
 import { useNavigate } from "react-router-dom";
 import CustomButton from "../../components/CustomButton/CustomButton";
@@ -26,8 +26,8 @@ function SessionBuildsScreen() {
       setError("");
 
       try {
-        const response = await axios.get(
-          `http://localhost:3000/api/session-builds/${sessionId}/builds`
+        const response = await apiClient.get(
+          `/api/session-builds/${sessionId}/builds`
         );
         setBuilds(response.data);
       } catch (err) {

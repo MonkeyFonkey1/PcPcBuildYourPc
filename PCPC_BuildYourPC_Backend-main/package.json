@@ -1,10 +1,15 @@
 {
     "name": "server",
     "version": "1.0.0",
+    "engines": {
+        "node": ">=26.13.0 <27",
+        "npm": ">=11"
+    },
     "description": "",
     "main": "index.js",
     "scripts": {
-        "test": "node --test --require ts-node/register tests/componentCompatibility.test.ts tests/compatibilityChecker.test.ts tests/componentsController.test.ts tests/chatgptService.test.ts",
+        "test": "node --test --require ts-node/register tests/chatgptService.test.ts tests/componentCompatibility.test.ts tests/compatibilityChecker.test.ts tests/componentsController.test.ts tests/config.test.ts",
+        "verify": "npm test && npm run build",
         "start": "node dist/app.js",
         "dev": "nodemon src/app.ts",
         "build": "tsc",
@@ -14,28 +19,23 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
-        "axios": "^1.7.9",
-        "cheerio": "^1.0.0",
-        "cors": "^2.8.5",
-        "dotenv": "^16.4.5",
-        "express": "^4.21.1",
-        "git-filter-repo": "^0.0.30",
-        "joi": "^17.13.3",
-        "mongoose": "^8.8.1",
-        "node-cron": "^3.0.3",
-        "openai": "^4.86.1",
-        "puppeteer": "^24.2.0",
-        "uuid": "^11.0.3"
+        "cors": "^2.8.6",
+        "dotenv": "^16.6.1",
+        "express": "^4.22.3",
+        "joi": "^17.13.9",
+        "mongoose": "^8.24.11",
+        "node-cron": "^4.6.0",
+        "openai": "^4.104.0",
+        "uuid": "^11.1.1"
     },
     "devDependencies": {
-        "@types/cors": "^2.8.17",
-        "@types/express": "^5.0.0",
-        "@types/express-session": "^1.18.1",
-        "@types/node": "^22.9.0",
+        "@types/cors": "^2.8.19",
+        "@types/express": "^4.17.25",
+        "@types/node": "^26.6.11",
         "@types/node-cron": "^3.0.11",
         "nodemon": "^3.1.7",
-        "prettier": "^3.3.3",
+        "prettier": "^3.10.1",
         "ts-node": "^10.9.2",
-        "typescript": "^5.6.3"
+        "typescript": "^5.9.3"
     }
 }

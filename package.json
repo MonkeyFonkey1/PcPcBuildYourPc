@@ -1,0 +1,12 @@
+{
+    "name": "pcpc-build-your-pc",
+    "private": true,
+    "description": "PCPC Build Your PC - root scripts. Application code lives in PCPC_BuildYourPC_Backend-main and PCPC_BuildYourPc_Frontend-main.",
+    "scripts": {
+        "verify": "npm run verify --prefix PCPC_BuildYourPC_Backend-main && npm run verify --prefix PCPC_BuildYourPc_Frontend-main"
+    },
+    "engines": {
+        "node": ">=26.13.0 <27",
+        "npm": ">=11"
+    }
+}

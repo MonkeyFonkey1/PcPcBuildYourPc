@@ -1,13 +1,8 @@
 import mongoose from 'mongoose';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { getRequiredMongoUri } from './env';
 
 const connectDB = async () => {
-    const mongoUri = process.env.MONGO_URI?.trim();
-    if (!mongoUri) {
-        throw new Error('MONGO_URI is missing. Add it to the backend .env file.');
-    }
+    const mongoUri = getRequiredMongoUri();
 
     console.log('Connecting to MongoDB...');
     await mongoose.connect(mongoUri);

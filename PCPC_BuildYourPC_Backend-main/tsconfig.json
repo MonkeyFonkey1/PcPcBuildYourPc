@@ -1,7 +1,7 @@
 {
     "compilerOptions": {
-        "types": ["node", "express", "express-session"],
-        "target": "ES6",
+        "types": ["node", "express"],
+        "target": "ES2022",
         "module": "commonjs",
         "outDir": "./dist",
         "strict": true,

@@ -120,7 +120,7 @@ export const searchComponents = async (req: Request, res: Response): Promise<voi
             return;
         }
 
-        let compatibleComponents = await Component.find(query).lean() as IComponent[];
+        let compatibleComponents = await Component.find(query).lean() as unknown as IComponent[];
 
         const checker = new CompatibilityChecker([]);
 
@@ -182,8 +182,8 @@ export const getCompatibleMotherboards = async (req: Request, res: Response): Pr
             return;
         }
 
-        const cpuComponent = build.components.find(c => c.type === "CPU");
-        const ramComponent = build.components.find(c => c.type === "RAM");
+        const cpuComponent = build.components.find((c: { type: string }) => c.type === "CPU");
+        const ramComponent = build.components.find((c: { type: string }) => c.type === "RAM");
 
         if (!cpuComponent && !ramComponent) {
             res.status(400).json({ message: "No CPU or RAM found in build to determine compatibility" });

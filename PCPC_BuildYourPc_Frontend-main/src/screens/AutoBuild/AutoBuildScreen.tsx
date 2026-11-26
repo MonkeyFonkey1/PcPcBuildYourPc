@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import axios from "axios";
+import apiClient from "../../api/client";
 import styles from "./AutoBuildScreen.module.css";
 import CustomButton from "../../components/CustomButton/CustomButton";
 
@@ -34,10 +35,9 @@ function AutoBuildScreen() {
         setBuild(null);
 
         try {
-            const response = await axios.post(
-                "http://localhost:3000/api/automatic-builds/automatic-build",
-                { preferences, budget: Number(budget), sessionId },
-                { withCredentials: true }
+            const response = await apiClient.post(
+                "/api/automatic-builds/automatic-build",
+                { preferences, budget: Number(budget), sessionId }
             );
 
             if (response.data.sessionId) {
@@ -75,12 +75,12 @@ function AutoBuildScreen() {
             let response;
 
             if (componentType === "Motherboard") {
-                response = await axios.get(
-                    `http://localhost:3000/api/components/compatible-motherboards?sessionId=${sessionId}`
+                response = await apiClient.get(
+                    `/api/components/compatible-motherboards?sessionId=${sessionId}`
                 );
             } else {
-                response = await axios.get(
-                    `http://localhost:3000/api/components/search?type=${componentType}&sessionId=${sessionId}`
+                response = await apiClient.get(
+                    `/api/components/search?type=${componentType}&sessionId=${sessionId}`
                 );
             }
 
@@ -102,15 +102,14 @@ function AutoBuildScreen() {
         setError("");
     
         try {
-            const response = await axios.post(
-                "http://localhost:3000/api/session-builds/replace-component",
+            const response = await apiClient.post(
+                "/api/session-builds/replace-component",
                 {
                     sessionId,
                     buildId: build?.buildId,
                     componentType: editingComponentType,
                     newComponentId
-                },
-                { withCredentials: true }
+                }
             );
     
             console.log("API Response:", response.data); 

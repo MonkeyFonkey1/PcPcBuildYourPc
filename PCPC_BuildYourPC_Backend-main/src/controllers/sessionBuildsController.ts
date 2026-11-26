@@ -174,7 +174,7 @@ export const validateSessionBuild = async (req: Request, res: Response): Promise
         }
 
         //Compatibility check
-        const checker = new CompatibilityChecker(fetchedComponents as IComponent[]);
+        const checker = new CompatibilityChecker(fetchedComponents as unknown as IComponent[]);
         const compatibilityIssues = checker.validate();
 
         if (compatibilityIssues.length > 0) {
@@ -216,7 +216,7 @@ export const validateComponentStepByStep = async (req: Request, res: Response): 
             modelName: { $in: currentComponents.map((c) => c.modelName) },
         }).lean();
 
-        const checker = new CompatibilityChecker([...existingComponents, newComponent] as IComponent[]);
+        const checker = new CompatibilityChecker([...existingComponents, newComponent] as unknown as IComponent[]);
         const compatibilityIssues = checker.validate();
 
         if (compatibilityIssues.length > 0) {

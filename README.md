@@ -1,5 +1,9 @@
 # PCPC Build Your PC
 
+## Improvement project documentation
+
+The current application is being improved in chapters. Contributors and AI coding agents should start with [AGENTS.md](AGENTS.md) and the [documentation index](docs/README.md). The [Chapter 1 handoff](docs/chapters/01-project-rules.md) defines the documentation-only first assignment. The linked documents distinguish the existing implementation from planned improvements; the setup instructions below describe the current application.
+
 PCPC Build Your PC is a full-stack application for creating custom desktop PC configurations. Users can build a system manually from compatible components or provide a budget and usage preferences to receive an AI-assisted recommendation.
 
 The application validates important hardware constraints, stores builds by browser session, allows components to be replaced, and keeps previously generated configurations available without requiring a user account.
@@ -89,10 +93,11 @@ PCPCBUILDYOURPC/
 
 Install the following before running the project:
 
-- Node.js 18 or newer
-- npm
+- Node.js 26 LTS (26.13.0 or newer within Node 26; see [`.nvmrc`](.nvmrc)) and npm 11
 - MongoDB Atlas or a local MongoDB server
 - An OpenAI API key only for the automatic-build feature
+
+The supported runtime is also declared in each package's `engines` field.
 
 The MongoDB `components` collection must contain component records for manual searches and compatibility filtering. During automatic generation, component details that are not already available may be requested from the AI service and stored in MongoDB.
 
@@ -116,11 +121,14 @@ Edit `.env`:
 ```dotenv
 PORT=3000
 MONGO_URI=mongodb://127.0.0.1:27017/pcpc-build-your-pc
+FRONTEND_ORIGIN=http://localhost:5173
 OPENAI_API_KEY=replace_with_your_api_key
 OPENAI_MODEL=replace_with_a_model_available_to_your_API_project
 ```
 
-For MongoDB Atlas, replace `MONGO_URI` with the connection string supplied by Atlas.
+For MongoDB Atlas, replace `MONGO_URI` with the connection string supplied by Atlas. `FRONTEND_ORIGIN` accepts a comma-separated list of allowed frontend origins; it defaults to `http://localhost:5173`, and a wildcard `*` is rejected because requests carry credentials.
+
+The frontend reads its backend address from `VITE_API_BASE_URL` in `PCPC_BuildYourPc_Frontend-main/.env` (create it from the `.env.example` there). It must be the backend origin without the `/api` prefix; it defaults to `http://localhost:3000`. Vite embeds `VITE_*` variables into the browser bundle, so no secrets belong in that file.
 
 `MONGO_URI` is required because the component and session endpoints use MongoDB. `OPENAI_API_KEY` may be left empty when demonstrating only the manual and saved-build flows. In that case the backend still starts, while the automatic-build endpoint returns `503 Service Unavailable` without making an OpenAI request.
 
@@ -297,10 +305,16 @@ AI output is parsed as structured JSON, normalized and checked before it is stor
 
 - Secrets are loaded from environment variables.
 - `.env` is excluded from Git.
-- CORS currently allows the local Vite frontend at `http://localhost:5173`.
-- The project is designed for local development and demonstration. Production deployment should add stricter validation, authentication, rate limiting, centralized error handling and configurable frontend/backend URLs.
+- CORS allows explicit origins configured via the backend's `FRONTEND_ORIGIN` (default `http://localhost:5173`); a wildcard is rejected because requests carry credentials.
+- The project is designed for local development and demonstration. Production deployment should add stricter validation, authentication, rate limiting and centralized error handling.
 
 ## Available Commands
+
+### Root
+
+| Command | Description |
+| --- | --- |
+| `npm run verify` | Runs backend tests and build, then frontend build and lint. The same checks run in [GitHub Actions](.github/workflows/verify.yml) without any credentials. |
 
 ### Backend
 
