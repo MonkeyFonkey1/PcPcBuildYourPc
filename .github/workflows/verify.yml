@@ -23,7 +23,7 @@ jobs:
         run: npm ci
         working-directory: PCPC_BuildYourPc_Frontend-main
 
-      - name: Run verification (backend tests + build, frontend build + lint)
+      - name: Run verification (backend tests + build, frontend tests + build + lint)
         run: npm run verify
 
       # The isolated backend tests need no MongoDB; the frontend build needs no backend.

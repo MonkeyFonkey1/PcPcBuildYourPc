@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { savedBuildSnapshotsSchema } from '../domain/catalog/buildSnapshot';
 
 // Interface for a single component in a build
 interface IComponent {
@@ -15,6 +16,10 @@ interface IBuild {
     createdAt: Date;
     expiresAt: Date;
     aiGenerated: boolean;
+    // Chapter 4 snapshot contract (domain/catalog/buildSnapshot.ts). Optional
+    // and absent on all existing records; Chapter 7 implements the workflow
+    // that writes it. Historical totals are never recalculated silently.
+    snapshots?: unknown;
 }
 
 // Interface for the session document
@@ -37,6 +42,19 @@ const BuildSchema: Schema = new Schema({
     createdAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, required: true },
     aiGenerated: { type: Boolean, default: false },
+    // Stored per the declared SavedBuildSnapshot structure (Chapter 7 writes
+    // it); invalid shapes are rejected instead of persisted blindly.
+    snapshots: {
+        type: Schema.Types.Mixed,
+        default: undefined,
+        validate: {
+            validator: (value: unknown) => {
+                if (value === undefined || value === null) return true;
+                return savedBuildSnapshotsSchema.validate(value).error === undefined;
+            },
+            message: 'snapshots do not match the SavedBuildSnapshot contract',
+        },
+    },
 });
 
 // Schema for the session build

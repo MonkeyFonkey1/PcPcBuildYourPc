@@ -1,51 +1,32 @@
 import express from 'express';
-import connectDB from './config/db';
+import cors from 'cors';
+import { getConfig } from './config/env';
 import componentsRoutes from './routes/componentsRoute';
 import sessionBuildsRoutes from './routes/sessionBuildsRoute';
 import autoBuildRoutes from './routes/autoBuildRoute';
-import cron from 'node-cron';
-import { cleanupExpiredSessions } from './services/cleanupService';
-import { cleanupOldCachedQueries } from './services/cleanupService';
-import cors from "cors";
-import { getConfig } from './config/env';
 
-const app = express();
-app.use(express.json());
+// Constructs the Express application. Importing this module must never
+// connect to MongoDB, open a port, register cron tasks or install signal
+// handlers — all of that belongs to server.ts.
 
-const config = getConfig();
+export function createApp(): express.Express {
+    const app = express();
+    app.use(express.json());
 
-app.use(cors({
-    origin: config.frontendOrigins, // Explicit origins only; configured via FRONTEND_ORIGIN
-    credentials: true // Allow cookies to be sent with requests
-}));
+    const config = getConfig();
 
-app.get('/', (req, res) => {
-    res.send('PCPC-Build-Your-PC Backend is Running');
-});
+    app.use(cors({
+        origin: config.frontendOrigins, // Explicit origins only; configured via FRONTEND_ORIGIN
+        credentials: true, // Allow cookies to be sent with requests
+    }));
 
-cron.schedule('0 * * * *', async () => {
-    console.log('⏰ Running hourly session cleanup...');
-    await cleanupOldCachedQueries();
-    await cleanupExpiredSessions();
-});
+    app.get('/', (req, res) => {
+        res.send('PCPC-Build-Your-PC Backend is Running');
+    });
 
-app.use('/api/components', componentsRoutes);
-app.use('/api/session-builds', sessionBuildsRoutes);
-app.use('/api/automatic-builds', autoBuildRoutes);
+    app.use('/api/components', componentsRoutes);
+    app.use('/api/session-builds', sessionBuildsRoutes);
+    app.use('/api/automatic-builds', autoBuildRoutes);
 
-const PORT = config.port;
-
-async function startServer(): Promise<void> {
-    try {
-        await connectDB();
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        console.error(`Backend startup failed: ${message}`);
-        process.exit(1);
-    }
+    return app;
 }
-
-void startServer();

@@ -8,10 +8,11 @@
     "npm": ">=11"
   },
   "scripts": {
+    "test": "node --test tests/apiConfig.test.mjs",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "verify": "npm run build && npm run lint",
+    "verify": "npm test && npm run build && npm run lint",
     "preview": "vite preview"
   },
   "dependencies": {

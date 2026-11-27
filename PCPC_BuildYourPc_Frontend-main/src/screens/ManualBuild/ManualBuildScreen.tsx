@@ -33,7 +33,16 @@ function ManualBuildScreen() {
   const [editingType, setEditingType] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const sessionId = localStorage.getItem("sessionId");
+  // The manual flow owns its session: nothing else creates one before this
+  // screen runs, so a missing id is created and persisted here.
+  const [sessionId] = useState(() => {
+    let id = localStorage.getItem("sessionId");
+    if (!id) {
+      id = crypto.randomUUID();
+      localStorage.setItem("sessionId", id);
+    }
+    return id;
+  });
   const currentType = currentStep !== null ? SELECTION_ORDER[currentStep] : null;
 
   const fetchCompatibleComponents = useCallback(async () => {

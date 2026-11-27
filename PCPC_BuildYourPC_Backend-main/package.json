@@ -1,41 +1,47 @@
 {
-    "name": "server",
-    "version": "1.0.0",
-    "engines": {
-        "node": ">=26.13.0 <27",
-        "npm": ">=11"
-    },
-    "description": "",
-    "main": "index.js",
-    "scripts": {
-        "test": "node --test --require ts-node/register tests/chatgptService.test.ts tests/componentCompatibility.test.ts tests/compatibilityChecker.test.ts tests/componentsController.test.ts tests/config.test.ts",
-        "verify": "npm test && npm run build",
-        "start": "node dist/app.js",
-        "dev": "nodemon src/app.ts",
-        "build": "tsc",
-        "format": "prettier --write ."
-    },
-    "keywords": [],
-    "author": "",
-    "license": "ISC",
-    "dependencies": {
-        "cors": "^2.8.6",
-        "dotenv": "^16.6.1",
-        "express": "^4.22.3",
-        "joi": "^17.13.9",
-        "mongoose": "^8.24.11",
-        "node-cron": "^4.6.0",
-        "openai": "^4.104.0",
-        "uuid": "^11.1.1"
-    },
-    "devDependencies": {
-        "@types/cors": "^2.8.19",
-        "@types/express": "^4.17.25",
-        "@types/node": "^26.6.11",
-        "@types/node-cron": "^3.0.11",
-        "nodemon": "^3.1.7",
-        "prettier": "^3.10.1",
-        "ts-node": "^10.9.2",
-        "typescript": "^5.9.3"
-    }
+  "name": "server",
+  "version": "1.0.0",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=26.13.0 <27",
+    "npm": ">=11"
+  },
+  "description": "",
+  "scripts": {
+    "test": "node --test --require ts-node/register 'tests/*.test.ts'",
+    "verify": "npm test && npm run build",
+    "start": "node dist/server.js",
+    "dev": "nodemon src/server.ts",
+    "build": "tsc",
+    "migrate:data-model": "ts-node src/scripts/migrate-data-model.ts",
+    "format": "prettier --write .",
+    "import:csv": "ts-node src/scripts/import-csv.ts",
+    "import:evomag": "ts-node src/scripts/import-evomag.ts",
+    "import:icecat": "ts-node src/scripts/import-icecat.ts",
+    "import:review": "ts-node src/scripts/import-review.ts",
+    "refresh:offers": "ts-node src/scripts/refresh-offers.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "joi": "^17.13.9",
+    "mongoose": "^8.24.11",
+    "node-cron": "^4.6.0",
+    "openai": "^4.104.0",
+    "uuid": "^11.1.1"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/node": "^26.6.11",
+    "@types/node-cron": "^3.0.11",
+    "nodemon": "^3.1.7",
+    "prettier": "^3.10.1",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
 }

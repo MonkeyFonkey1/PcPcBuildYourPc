@@ -8,6 +8,19 @@ export interface AppConfig {
     mongoUri?: string;
     openaiApiKey?: string;
     openaiModel: string;
+    // Chapter 5 import/refresh settings. Everything is optional with safe
+    // defaults; live jobs stay disabled until explicitly enabled.
+    importJobsEnabled: boolean;
+    offerFreshnessHours: number;
+    offerRefreshCron: string;
+    offerRefreshDelayMs: number;
+    icecatBaseUrl: string;
+    icecatUsername?: string;
+    icecatPassword?: string;
+    evomagAllowedHosts: string[];
+    evomagRequestDelayMs: number;
+    evomagTimeoutMs: number;
+    evomagMaxResponseBytes: number;
 }
 
 export class ConfigurationError extends Error {
@@ -20,6 +33,70 @@ export class ConfigurationError extends Error {
 const DEFAULT_PORT = 3000;
 const DEFAULT_FRONTEND_ORIGIN = 'http://localhost:5173';
 const DEFAULT_OPENAI_MODEL = 'gpt-3.5-turbo';
+const DEFAULT_OFFER_FRESHNESS_HOURS = 48;
+const DEFAULT_OFFER_REFRESH_CRON = '5 * * * *';
+const DEFAULT_OFFER_REFRESH_DELAY_MS = 1500;
+const DEFAULT_ICECAT_BASE_URL = 'https://live.icecat.biz/api';
+const DEFAULT_EVOMAG_ALLOWED_HOSTS = 'www.evomag.ro';
+const DEFAULT_EVOMAG_TIMEOUT_MS = 20000;
+const DEFAULT_EVOMAG_MAX_RESPONSE_BYTES = 3_000_000;
+
+function parseBooleanFlag(raw: string | undefined, name: string): boolean {
+    const value = raw?.trim().toLowerCase();
+    if (value === undefined || value === '') return false;
+    if (value === 'true' || value === '1' || value === 'yes') return true;
+    if (value === 'false' || value === '0' || value === 'no') return false;
+    throw new ConfigurationError(`${name} accepts true or false, received "${raw}".`);
+}
+
+function parsePositiveInt(raw: string | undefined, name: string, fallback: number): number {
+    const value = raw?.trim();
+    if (!value) return fallback;
+    const parsed = Number(value);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
+        throw new ConfigurationError(`${name} must be a positive integer, received "${raw}".`);
+    }
+    return parsed;
+}
+
+function parseCronExpression(raw: string | undefined, name: string, fallback: string): string {
+    const value = raw?.trim() || fallback;
+    const fields = value.split(/\s+/);
+    if (fields.length !== 5) {
+        throw new ConfigurationError(
+            `${name} must be a five-field cron expression (minute hour day month weekday), received "${value}".`
+        );
+    }
+    for (const field of fields) {
+        if (!/^[\d*/,-]+$/.test(field)) {
+            throw new ConfigurationError(`${name} contains invalid characters in field "${field}".`);
+        }
+    }
+    return value;
+}
+
+function parseHostAllowlist(raw: string | undefined, name: string, fallback: string): string[] {
+    const value = raw?.trim() || fallback;
+    const hosts = value.split(',').map(host => host.trim().toLowerCase()).filter(Boolean);
+    const invalid = hosts.find(host => !/^[a-z0-9.-]+$/i.test(host));
+    if (invalid) {
+        throw new ConfigurationError(
+            `${name} must be a comma-separated list of hostnames, invalid entry: ${invalid}.`
+        );
+    }
+    return hosts;
+}
+
+function parseUrl(raw: string | undefined, name: string, fallback: string): string {
+    const value = raw?.trim() || fallback;
+    const url = new URL(value); // throws on malformed input
+    if (url.protocol !== 'https:' || url.search !== '' || url.hash !== '') {
+        throw new ConfigurationError(
+            `${name} must be an https base URL without query or hash, received "${value}".`
+        );
+    }
+    return value.replace(/\/$/, '');
+}
 
 function parsePort(raw: string | undefined): number {
     if (raw === undefined || raw.trim() === '') {
@@ -39,20 +116,23 @@ function parsePort(raw: string | undefined): number {
 // hashes, credentials and non-HTTP schemes are rejected because CORS matches
 // against exact origins and would otherwise silently never authorize a request.
 export function normalizeOrigin(raw: string): string {
+    const value = raw.trim();
     let url: URL;
     try {
-        url = new URL(raw);
+        url = new URL(value);
     } catch {
         throw new ConfigurationError(
-            `FRONTEND_ORIGIN contains "${raw}", which is not a valid origin. Use the full form scheme://host[:port], for example http://localhost:5173.`
+            'FRONTEND_ORIGIN must contain valid origins in the form scheme://host[:port], for example http://localhost:5173.'
         );
     }
     if (url.protocol !== 'http:' && url.protocol !== 'https:') {
         throw new ConfigurationError(
-            `FRONTEND_ORIGIN contains "${raw}", but only http and https origins are allowed.`
+            'FRONTEND_ORIGIN allows only http and https origins.'
         );
     }
     if (
+        !/^https?:\/\/[^/?#\\\s]+\/?$/i.test(value) ||
+        url.hostname.includes('*') ||
         (url.pathname !== '/' && url.pathname !== '') ||
         url.search !== '' ||
         url.hash !== '' ||
@@ -60,7 +140,7 @@ export function normalizeOrigin(raw: string): string {
         url.password !== ''
     ) {
         throw new ConfigurationError(
-            `FRONTEND_ORIGIN contains "${raw}", which includes a path, query, hash or credentials. Configure the origin only, for example https://pcpc.example.com.`
+            'FRONTEND_ORIGIN must not include paths, queries, hashes, credentials or wildcard hosts. Configure the origin only, for example https://pcpc.example.com.'
         );
     }
     return url.origin;
@@ -106,6 +186,17 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
         mongoUri: parseMongoUri(env.MONGO_URI),
         openaiApiKey: env.OPENAI_API_KEY?.trim() || undefined,
         openaiModel: env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
+        importJobsEnabled: parseBooleanFlag(env.IMPORT_JOBS_ENABLED, 'IMPORT_JOBS_ENABLED'),
+        offerFreshnessHours: parsePositiveInt(env.OFFER_FRESHNESS_HOURS, 'OFFER_FRESHNESS_HOURS', DEFAULT_OFFER_FRESHNESS_HOURS),
+        offerRefreshCron: parseCronExpression(env.OFFER_REFRESH_CRON, 'OFFER_REFRESH_CRON', DEFAULT_OFFER_REFRESH_CRON),
+        offerRefreshDelayMs: parsePositiveInt(env.OFFER_REFRESH_DELAY_MS, 'OFFER_REFRESH_DELAY_MS', DEFAULT_OFFER_REFRESH_DELAY_MS),
+        icecatBaseUrl: parseUrl(env.ICECAT_BASE_URL, 'ICECAT_BASE_URL', DEFAULT_ICECAT_BASE_URL),
+        icecatUsername: env.ICECAT_USERNAME?.trim() || undefined,
+        icecatPassword: env.ICECAT_PASSWORD?.trim() || undefined,
+        evomagAllowedHosts: parseHostAllowlist(env.EVOMAG_ALLOWED_HOSTS, 'EVOMAG_ALLOWED_HOSTS', DEFAULT_EVOMAG_ALLOWED_HOSTS),
+        evomagRequestDelayMs: parsePositiveInt(env.EVOMAG_REQUEST_DELAY_MS, 'EVOMAG_REQUEST_DELAY_MS', DEFAULT_OFFER_REFRESH_DELAY_MS),
+        evomagTimeoutMs: parsePositiveInt(env.EVOMAG_TIMEOUT_MS, 'EVOMAG_TIMEOUT_MS', DEFAULT_EVOMAG_TIMEOUT_MS),
+        evomagMaxResponseBytes: parsePositiveInt(env.EVOMAG_MAX_RESPONSE_BYTES, 'EVOMAG_MAX_RESPONSE_BYTES', DEFAULT_EVOMAG_MAX_RESPONSE_BYTES),
     };
 }
 

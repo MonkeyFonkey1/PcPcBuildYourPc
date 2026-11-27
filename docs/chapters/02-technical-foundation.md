@@ -1,6 +1,6 @@
 # Chapter 2 — Technical foundation
 
-Status: complete, 2026-11-26. Documentation-only Chapter 1 preceded this; no later chapter was started.
+Status: complete; review corrections verified 2026-11-27. Documentation-only Chapter 1 preceded this; no later chapter was started.
 
 ## Scope completed
 
@@ -28,7 +28,6 @@ Backend (`PCPC_BuildYourPC_Backend-main`):
 | `ts-node` retained | Deprecated upstream but functional with TypeScript 5.9; all 17 tests and the build pass. Replacement (e.g. `tsx`) is proposed for Chapter 3's structural work. |
 | `cors`, `dotenv` 16, `joi` 17, `uuid` 11, `nodemon`, `prettier` | Bumped within current majors; major bumps deferred (dotenv 18, joi 18, uuid 14). |
 | `tsconfig.json` target ES6 → ES2022 | Required by existing `.at()` usage once newer type packages stopped supplying it; fully supported by Node 26. |
-| Removed `eslint-plugin-react`, `eslint-plugin-import` (frontend) | Verified unused: `eslint.config.js` references only `@eslint/js`, `typescript-eslint`, `react-hooks` and `react-refresh`. Their latest releases did not declare ESLint 10 peers. |
 
 Frontend (`PCPC_BuildYourPc_Frontend-main`):
 
@@ -36,6 +35,7 @@ Frontend (`PCPC_BuildYourPc_Frontend-main`):
 | --- | --- |
 | All dependencies bumped within current majors (Vite 6.4.6, React 19.3.1, React Router 7.18.7, TS ~5.9.3, axios 1.21.1, toolchain plugins) | Clears every advisory (`npm audit` was 22 findings, now 0) while staying on the installed majors. |
 | ESLint 9.22 → 10.15, `@eslint/js` → 10, `eslint-plugin-react-hooks` 5.2 → 7.1, `globals` 15 → 17 | ESLint 9 no longer receives maintenance. All remaining plugins declare ESLint 10 peers. `react-hooks` 7's new `set-state-in-effect` rule surfaces a pre-existing synchronous-setState pattern in the manual-build screen; downgraded to `warn` with the repair assigned to the manual-build chapter instead of disabling it. |
+| Removed `eslint-plugin-react`, `eslint-plugin-import` | Neither was referenced in the ESLint configuration; their removal does not remove active rules. |
 | Vite 8 major deferred | Work without need; migration is a deliberate later decision. |
 
 A source-level type migration accompanied the upgrades: `.lean()` result casts in `componentsController.ts` and `sessionBuildsController.ts` now go through `unknown` (Mongoose 8.24 lean types no longer overlap directly with the domain `IComponent`), and two `Array.find` callbacks received explicit parameter types. No runtime behaviour changed.
@@ -48,22 +48,30 @@ Backend — new `src/config/env.ts`:
 - `getRequiredMongoUri()`: fails startup with the established clear message when `MONGO_URI` is missing; `connectDB` calls it.
 - `app.ts` and `db.ts` read no `process.env` directly anymore; `chatgptService.ts` reads key/model from config. Missing AI configuration still starts the server and still returns `503` on the automatic-build endpoint.
 - CORS applies explicit origins only, now registered before all routes including the `/` health endpoint (previously the health route was registered before CORS and skipped its headers — reviewed and corrected as part of centralization).
-- `FRONTEND_ORIGIN` entries are validated as origins: `normalizeOrigin()` accepts only `scheme://host[:port]`, normalizes casing/default ports/trailing slash through `new URL().origin`, and rejects paths, query strings, hashes, credentials, non-HTTP schemes, wildcards and duplicates after normalization. Without this, a configured value such as `https://pcpc.example.com/` would never authorize the browser's `https://pcpc.example.com` origin. Regression tests cover the normalized and rejected forms.
+- `FRONTEND_ORIGIN` entries are validated as origins: `normalizeOrigin()` accepts only `scheme://host[:port]`, normalizes casing/default ports/trailing slash through `new URL().origin`, and rejects paths, query strings, hashes, credentials, non-HTTP schemes, wildcard hosts and duplicates after normalization. Supplied syntax is checked before accepting URL-parser repairs such as missing slashes or `/a/..`. Errors do not echo rejected values, which may contain credentials. Without normalization, a configured value such as `https://pcpc.example.com/` would never authorize the browser's `https://pcpc.example.com` origin. Regression tests cover parsing plus authorization through the actual CORS middleware, without opening a port.
 - `.env.example` documents all settings; the real `.env` was not modified.
 
 Frontend — new `src/api/client.ts`:
 
-- One Axios instance; base URL from `VITE_API_BASE_URL` (default `http://localhost:3000`, trailing slashes stripped), `withCredentials: true`.
+- One Axios instance; base URL from `VITE_API_BASE_URL` (default `http://localhost:3000`, optional trailing slash normalized), `withCredentials: true`.
 - Convention: the configured base is the backend origin **without** `/api`; request paths include `/api`. Documented in `client.ts`, `vite-env.d.ts` and `.env.example`.
 - The configured base is validated with the same origin rules as the backend (no path, query, hash, credentials or non-HTTP scheme; trailing slash normalized). A malformed value throws a clear error when the app loads instead of failing CORS at request time.
 - All four screens use the client; endpoint paths, payloads, credential behaviour and response handling are unchanged. `VITE_*` variables are public by design; no secrets are exposed there.
-- The frontend has no test runner, so its validator is covered by the build plus the equivalent backend regression tests; adding a frontend unit-test framework is a later decision.
+- `src/api/config.ts` contains the actual frontend parser, independent of Axios and Vite. Six direct tests use Node 26's built-in test runner and TypeScript stripping; no new test dependency or UI framework was added. They cover defaults, normalization, invalid settings, URL-parser repairs and credential-safe errors.
 
 ## Automated checks
 
-- One command, from the repository root: `npm run verify` — backend `npm test && npm run build`, then frontend `npm run build && npm run lint`.
+- One command, from the repository root: `npm run verify` — backend `npm test && npm run build`, then frontend `npm test && npm run build && npm run lint`.
 - `.github/workflows/verify.yml`: Node 26.13.0, `npm ci` in both packages, then `npm run verify`. No MongoDB, OpenAI, paid services or retailer access required.
-- New `tests/config.test.ts` covers config defaults, a complete explicit configuration, malformed `PORT`, wildcard origin rejection, trailing-slash/path/query/hash/credential origin handling, normalization and the missing-`MONGO_URI` failure path (12 new tests; suite now 23).
+- Backend `tests/config.test.ts` has 15 cases covering defaults, explicit configuration, malformed `PORT`, origin normalization/rejection, duplicate origins, safe error messages, actual CORS authorization and missing `MONGO_URI`. Together with the existing 11 cases, the backend has 26 cases. Frontend `tests/apiConfig.test.mjs` adds six cases for the actual frontend parser. Node's isolated reporter may summarize these as file-level results.
+
+## Review correction verification (2026-11-27)
+
+- `npm ls --depth=0` in the frontend confirmed installed ESLint 10.15.0 and compatible peer dependencies.
+- Root `npm run verify` passed backend tests/build and frontend tests/build/lint.
+- Lint reported zero errors and one pre-existing `react-hooks/set-state-in-effect` warning, still assigned to Chapter 7. No additional rules were weakened in this correction.
+- The origin regression tests cover the reported trailing-slash CORS failure, malformed/path URLs, duplicate origins and rejected credentials without echoing secrets.
+- No dependencies or lockfiles needed changing in this correction: the checkout already contained the ESLint 10 upgrade. No database, live retailer or paid API was accessed.
 
 ## Verification performed (2026-11-26)
 

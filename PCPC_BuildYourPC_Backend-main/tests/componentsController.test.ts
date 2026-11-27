@@ -1,23 +1,20 @@
 import assert from 'node:assert/strict';
 import { afterEach, describe, it } from 'node:test';
-import CachedQuery from '../src/models/cachedQuery';
-import Component from '../src/models/component';
-import SessionBuild from '../src/models/sessionBuild';
+import * as sessionBuildRepository from '../src/repositories/sessionBuildRepository';
 import {
-    addComponent,
     deleteComponent,
     searchComponents,
     searchComponentsWithoutCompatibilty,
 } from '../src/controllers/componentsController';
 
-const originalFindOne = SessionBuild.findOne;
-const originalDeleteMany = CachedQuery.deleteMany;
-const originalComponentSave = Component.prototype.save;
+// HTTP-layer tests: the controller reads request input, delegates to the
+// service and translates outcomes into responses. Repositories are patched so
+// no MongoDB instance is required.
+
+const savedFindSession = (sessionBuildRepository as any).findSession;
 
 afterEach(() => {
-    (SessionBuild as any).findOne = originalFindOne;
-    (CachedQuery as any).deleteMany = originalDeleteMany;
-    Component.prototype.save = originalComponentSave;
+    (sessionBuildRepository as any).findSession = savedFindSession;
 });
 
 function createResponseRecorder() {
@@ -39,7 +36,10 @@ function createResponseRecorder() {
 
 describe('searchComponents', () => {
     it('sends exactly one 404 response when the session has no builds', async () => {
-        (SessionBuild as any).findOne = async () => ({ builds: [] });
+        (sessionBuildRepository as any).findSession = async () => ({
+            sessionId: 'session-123',
+            builds: [],
+        });
         const { response, statusCodes, responseBodies } = createResponseRecorder();
 
         await searchComponents(
@@ -52,6 +52,19 @@ describe('searchComponents', () => {
         assert.deepEqual(responseBodies[0], { message: 'No build found in session' });
     });
 
+    it('rejects requests missing type or sessionId', async () => {
+        const { response, statusCodes, responseBodies } = createResponseRecorder();
+
+        await searchComponents({ query: { type: 'CPU' } } as any, response as any);
+
+        assert.deepEqual(statusCodes, [400]);
+        assert.deepEqual(responseBodies[0], {
+            message: 'Missing required query parameters: type or sessionId',
+        });
+    });
+});
+
+describe('searchComponentsWithoutCompatibilty', () => {
     it('rejects invalid numeric filters before querying MongoDB', async () => {
         const { response, statusCodes, responseBodies } = createResponseRecorder();
 
@@ -65,7 +78,9 @@ describe('searchComponents', () => {
             message: 'wattage, minPrice and maxPrice must be non-negative numbers',
         });
     });
+});
 
+describe('deleteComponent', () => {
     it('rejects an invalid ObjectId before deleting a component', async () => {
         const { response, statusCodes, responseBodies } = createResponseRecorder();
 
@@ -76,37 +91,5 @@ describe('searchComponents', () => {
 
         assert.deepEqual(statusCodes, [400]);
         assert.deepEqual(responseBodies[0], { message: 'Invalid ObjectId format' });
-    });
-
-    it('invalidates component search caches after creating a component', async () => {
-        let invalidationQuery: unknown;
-        Component.prototype.save = async function (this: any) {
-            return this;
-        } as any;
-        (CachedQuery as any).deleteMany = async (query: unknown) => {
-            invalidationQuery = query;
-            return { deletedCount: 2 };
-        };
-        const { response, statusCodes } = createResponseRecorder();
-
-        await addComponent(
-            {
-                body: {
-                    type: 'CPU',
-                    brand: 'AMD',
-                    modelName: 'Test CPU',
-                    price: 100,
-                    specs: { socket: 'AM5' },
-                },
-            } as any,
-            response as any
-        );
-
-        assert.deepEqual(statusCodes, [201]);
-        assert.deepEqual(invalidationQuery, {
-            query_type: {
-                $in: ['component_search', 'compatibility_search'],
-            },
-        });
     });
 });

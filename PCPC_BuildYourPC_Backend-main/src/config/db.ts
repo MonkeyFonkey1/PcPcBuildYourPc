@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import { getRequiredMongoUri } from './env';
 
-const connectDB = async () => {
+const connectDB = async (): Promise<void> => {
     const mongoUri = getRequiredMongoUri();
 
     console.log('Connecting to MongoDB...');
@@ -9,4 +9,10 @@ const connectDB = async () => {
     console.log('MongoDB connected:', mongoose.connection.name);
 };
 
-export default connectDB;
+const disconnectDB = async (): Promise<void> => {
+    if (mongoose.connection.readyState === 0) return;
+    await mongoose.disconnect();
+    console.log('MongoDB disconnected');
+};
+
+export { connectDB, disconnectDB };

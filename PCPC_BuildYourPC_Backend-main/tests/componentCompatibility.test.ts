@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import {
     buildCompatibilityCacheKey,
     getComponentSocket,
-} from '../src/utils/componentCompatibility';
+} from '../src/domain/compatibility/componentAccessors';
 
 describe('component compatibility helpers', () => {
     it('reads and normalizes sockets from either supported location', () => {

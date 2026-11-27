@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import {
     getRecommendedParts,
-    OpenAIConfigurationError,
-} from '../src/services/chatgptService';
+} from '../src/integrations/openai/openaiService';
+import { OpenAIConfigurationError } from '../src/integrations/openai/openaiClient';
 
 const originalApiKey = process.env.OPENAI_API_KEY;
 

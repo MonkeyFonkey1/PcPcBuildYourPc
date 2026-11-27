@@ -1,0 +1,5 @@
+type,brand,modelName,mpn,gtin,specs,retailer,retailerProductId,url,priceRon,availability,sourceUrl,notes
+CPU,AMD,Ryzen 5 7600,100-100000923,,"{""coreCount"":6,""threadCount"":12}",,,"",,,https://www.amd.com/en/products/processors/laptop/ryzen/5/7600.html,manufacturer page
+RAM,Corsair,Vengeance LPX 16GB (2x8GB) DDR4 3200,CMK16GX4M2E3200C16,8890202214603,"{""capacityGb"":16,""moduleCount"":2,""transferRateMtS"":3200}",,,"",,,,
+GPU,ASUS,Dual RTX 4060 OC,DUAL-RTX4060-O8G,,{},evomag,dual-rtx-4060-o8g,https://www.evomag.ro/componente/placi-video/asus-placa-video-asus-geforce-rtx-4060-dual-oc-8gb-gddr6-128bit-dual-rtx4060-o8g/2522190.html,1349.99,in_stock,,,
+PSU,Corsair,CX650,CP-9020220-EU,8890200319877,"{""continuousPowerW"":650}",,,"",,,,

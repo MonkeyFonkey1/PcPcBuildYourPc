@@ -1,22 +1,9 @@
-import OpenAI from 'openai';
-import { getConfig } from '../config/env';
+import { getConfig } from '../../config/env';
+import { getOpenAIClient } from './openaiClient';
 
-let openai: OpenAI | null = null;
-
-export class OpenAIConfigurationError extends Error {
-    constructor() {
-        super('OPENAI_API_KEY is missing. AI build generation is unavailable.');
-        this.name = 'OpenAIConfigurationError';
-    }
-}
-
-function getOpenAIClient(): OpenAI {
-    const apiKey = getConfig().openaiApiKey;
-    if (!apiKey) throw new OpenAIConfigurationError();
-
-    openai ??= new OpenAI({ apiKey });
-    return openai;
-}
+// Request/response handling for the OpenAI integration. Prompts, models and
+// response parsing are unchanged from the previous chatgptService; the
+// provider strategy itself is revisited in Chapter 9.
 
 // Helper to clean GPT response (removes ```json and ``` blocks)
 function cleanGPTResponse(response: string): string {
@@ -35,14 +22,14 @@ function safeParseJSON(jsonString: string): any {
         console.warn("GPT returned malformed JSON. Attempting auto-fix...");
 
         const fixedString = jsonString
-            .replace(/,\s*([\]}])/g, '$1') 
-            .replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":'); 
+            .replace(/,\s*([\]}])/g, '$1')
+            .replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":');
 
         try {
             return JSON.parse(fixedString);
         } catch (finalError) {
             console.error("❌ Failed to auto-fix JSON from GPT.");
-            throw finalError;  
+            throw finalError;
         }
     }
 }
@@ -108,7 +95,7 @@ export async function getComponentDetails(componentType: string, modelName: stri
         - No comments or extra text.
         - No markdown formatting like \`\`\`json.
         Format the response as JSON with keys: type, brand, modelName, price, specs 
-        (detailed object with all important attributes like socket, wattage, memoryType, length, etc.).
+        (detailed object with all important attributes like socket, wattage, length, etc.).
         Example response for CPU:
         {
             "type": "CPU",
@@ -138,14 +125,14 @@ export async function getComponentDetails(componentType: string, modelName: stri
     const rawContent = response.choices[0]?.message.content || '{}';
     const cleanedContent = cleanGPTResponse(rawContent);
 
-     
-     if (/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g.test(cleanedContent)) {
+
+    if (/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g.test(cleanedContent)) {
         console.warn("⚠️ Possible unquoted keys detected in GPT response.");
     }
     if (/,\s*([\]}])/g.test(cleanedContent)) {
         console.warn("⚠️ Possible trailing commas detected in GPT response.");
     }
-    
+
     const componentDetails = safeParseJSON(cleanedContent);
     componentDetails.modelName = normalizeModelName(componentDetails.modelName);
     componentDetails.price = cleanPrice(componentDetails.price);

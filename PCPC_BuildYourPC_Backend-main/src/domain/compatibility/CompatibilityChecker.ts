@@ -1,14 +1,18 @@
-import { IComponent } from '../models/component';
+import { ComponentRecord } from './componentRecord';
 import {
     getComponentFormFactor,
     getComponentMemoryType,
     getComponentSocket,
-} from './componentCompatibility';
+} from './componentAccessors';
 
+// Pure hardware compatibility rules for manual and saved-build validation.
+// Rule consolidation and new hardware rules are Chapter 6 work; the disabled
+// storage rules and the differing AI-build coverage are intentionally
+// preserved as they are (see docs/chapters/03-backend-structure.md).
 export class CompatibilityChecker {
-    private components: IComponent[];
+    private components: ComponentRecord[];
 
-    constructor(components: IComponent[]) {
+    constructor(components: ComponentRecord[]) {
         this.components = components;
     }
 
@@ -54,7 +58,7 @@ export class CompatibilityChecker {
             const cpuPower = parseInt(cpu?.specs.tdp || '0');
             const gpuPower = parseInt(gpu?.specs.tdp || '0');
             const totalPowerNeeded = cpuPower + gpuPower;
-        
+
             if ((psu.specs?.wattage ?? 0) < totalPowerNeeded) {
                 issues.push(`❌ PSU (${psu.modelName}) wattage (${psu.specs?.wattage ?? 0}W) is insufficient. Required: ${totalPowerNeeded}W.`);
             }
@@ -70,28 +74,15 @@ export class CompatibilityChecker {
             }
         }
 
-        // if (motherboard && storage.length) {
-        //     console.log("Checking Storage compatibility with Motherboard...");
-        //     const availableSataPorts = motherboard.specs.sataPorts || 0;
-        //     const availableNvmeSlots = motherboard.specs.nvmeSlots || 0;
-
-        //     const sataDrives = storage.filter(s => s.specs.connectionType === 'SATA').length;
-        //     const nvmeDrives = storage.filter(s => s.specs.connectionType === 'NVMe').length;
-
-        //     if (sataDrives > availableSataPorts) {
-        //         issues.push(`❌ Not enough SATA ports on Motherboard (${motherboard.modelName}). Available: ${availableSataPorts}, Required: ${sataDrives}.`);
-        //     }
-
-        //     if (nvmeDrives > availableNvmeSlots) {
-        //         issues.push(`❌ Not enough NVMe slots on Motherboard (${motherboard.modelName}). Available: ${availableNvmeSlots}, Required: ${nvmeDrives}.`);
-        //     }
-        // }
+        // Disabled storage rules belong to the Chapter 6 consolidation; the
+        // AI build path still applies its own storage check (see
+        // AICompatibilityChecker). Do not enable them here.
 
         console.log("🔍 Compatibility Check Complete.");
         return issues;
     }
 
-    getCompatibleCPUs(motherboard: IComponent, allCPUs: IComponent[]): IComponent[] {
+    getCompatibleCPUs(motherboard: ComponentRecord, allCPUs: ComponentRecord[]): ComponentRecord[] {
         const motherboardSocket = getComponentSocket(motherboard);
         if (!motherboardSocket) return [];
 
@@ -101,7 +92,7 @@ export class CompatibilityChecker {
         });
     }
 
-    getCompatibleRAM(motherboard: IComponent, allRAMs: IComponent[]): IComponent[] {
+    getCompatibleRAM(motherboard: ComponentRecord, allRAMs: ComponentRecord[]): ComponentRecord[] {
         const motherboardMemoryType = getComponentMemoryType(motherboard);
         if (!motherboardMemoryType) return [];
 
@@ -111,12 +102,12 @@ export class CompatibilityChecker {
         });
     }
 
-    getCompatiblePSUs(cpu: IComponent, gpu: IComponent, allPSUs: IComponent[]): IComponent[] {
+    getCompatiblePSUs(cpu: ComponentRecord, gpu: ComponentRecord, allPSUs: ComponentRecord[]): ComponentRecord[] {
         const requiredWattage = (cpu?.specs.powerDraw || 0) + (gpu?.specs.powerDraw || 0);
         return allPSUs.filter(psu => (psu.specs?.wattage ?? 0) >= requiredWattage);
     }
 
-    getCompatibleCases(motherboard: IComponent, allCases: IComponent[]): IComponent[] {
+    getCompatibleCases(motherboard: ComponentRecord, allCases: ComponentRecord[]): ComponentRecord[] {
         const motherboardFormFactor = getComponentFormFactor(motherboard);
         if (!motherboardFormFactor) return [];
 
@@ -126,10 +117,10 @@ export class CompatibilityChecker {
         });
     }
 
-    getCompatibleStorage(motherboard: IComponent, allStorage: IComponent[]): IComponent[] {
+    getCompatibleStorage(motherboard: ComponentRecord, allStorage: ComponentRecord[]): ComponentRecord[] {
         const availableSataPorts = motherboard.specs.SATAIII || motherboard.specs.sataPorts || 0;
         const availableNvmeSlots = motherboard.specs["M.2Slots"] || motherboard.specs.nvmeSlots || 0;
-    
+
         return allStorage.filter(storage => {
             if (storage.specs.connectionType === 'SATA') {
                 return availableSataPorts > 0;
@@ -139,5 +130,4 @@ export class CompatibilityChecker {
             return false;
         });
     }
-    
 }

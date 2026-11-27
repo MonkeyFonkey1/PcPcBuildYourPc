@@ -48,7 +48,9 @@ Typical import: job or protected endpoint → import service → source integrat
 
 Repository implementations can use Mongoose; domain and application contracts must not expose Mongoose Documents. Integrations return source DTOs or normalized import candidates; the import service decides whether candidates can be published. Avoid circular imports and service-to-controller dependencies.
 
-The existing app.ts starts the server and registers jobs. Splitting it into app/server is Chapter 3 work, not Chapter 1 scaffolding.
+Chapter 3 review corrections make startup await HTTP readiness with rollback, and shutdown attempt each cleanup step with aggregated failure reporting. Session repositories expose detached plain mutation records and retain Mongoose save/version semantics internally, preserving atomic appends and field-level edits.
+
+The app/server split is implemented: `app.ts` exports `createApp()` without side effects and `server.ts` owns startup, job registration and shutdown (Chapter 3). The `middleware/`, `types/`, `domain/builds/` and `integrations/icecat|retailers/` directories are created only when their chapters add real implementation.
 
 ## Domain and data boundaries
 
@@ -57,7 +59,7 @@ The existing app.ts starts the server and registers jobs. Splitting it into app/
 - Build: selected component/offer references, requirements, owner/session, saved price snapshot and validation result.
 - Import candidate: untrusted external data plus matching/review information; not automatically a verified component.
 
-Exact schemas belong to Chapter 4. Field names above illustrate responsibilities, not a migration specification.
+The Chapter 4 data model implements these boundaries: exact components (`components`, with MPN/GTN identity, category-specific unit-explicit specs, provenance and lifecycle) are separate from retailer offers (`retailer_offers`, integer bani + explicit currency, availability and collection-state bookkeeping). Legacy fields and records are preserved through optional additive fields; see [the Chapter 4 outcome](chapters/04-data-model.md) for field definitions, uniqueness rules and migration guidance.
 
 Compatibility returns compatible, incompatible or unknown with machine-readable reasons and readable explanations. The same engine evaluates every build workflow. Unknown critical values block automatic acceptance; manual workflows expose unresolved checks instead of claiming full compatibility.
 

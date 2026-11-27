@@ -15,10 +15,13 @@ The [root README](../README.md) remains the current setup guide. Its description
 
 ## Current checkpoint
 
-- Updated: 2026-11-26.
+- Updated: 2026-11-27.
 - Chapter 1 documentation package: verified independently against the repository and complete. No corrections were required.
-- Chapter 2 technical foundation: complete. Runtime standardized on Node 26 LTS, dependencies updated within majors with deliberate exceptions, configuration centralized, `npm run verify` and CI added. See [the Chapter 2 outcome](chapters/02-technical-foundation.md).
-- Production improvements in Chapters 3–12: not implemented.
+- Chapter 2 technical foundation: complete, including review corrections verified on 2026-11-27. ESLint 10 is installed, configured origins are normalized/validated without leaking rejected values, and frontend API configuration has direct regression tests in `npm run verify` and CI. See [the Chapter 2 outcome](chapters/02-technical-foundation.md).
+- Chapter 3 backend structure: implemented and verified after all five independent-review corrections (2026-11-27); owner review pending. `app.ts`/`server.ts` are split, scheduled jobs, repositories, services, pure compatibility domain and the OpenAI integration have explicit boundaries, and the backend test suite covers the refactor without external services. See [the Chapter 3 outcome](chapters/03-backend-structure.md).
+- Chapter 4 data model: complete (2026-11-27), including follow-up fixes for strict specification/snapshot types, category-only changes and mandatory original correction values. Components and retailer offers are separate entities with exact identity (MPN/GTN), unit-explicit category specifications, provenance/review/correction tracking, integer-bani RON money handling, saved-build snapshot contracts and a reviewable non-destructive migration (dry-run default; no real data migrated). See [the Chapter 4 outcome](chapters/04-data-model.md).
+- Chapter 5 import/review/refresh: implemented, corrected after an independent review, and re-verified on 2026-11-27; owner review pending. Operator CLI commands stage, review, publish and refresh catalogue data from Open Icecat (free content), evoMAG (explicit URL manifests) and CSV/manufacturer fallbacks, with revision-bound approvals, exact-match-only publication, conflict resolution, atomic refresh writes and disabled-by-default scheduling; the corrected demonstration achieved complete-build catalogue coverage (23 components, all categories with offers) on a disposable database only. See [the Chapter 5 outcome](chapters/05-import-and-review.md).
+- Production improvements in Chapters 6–12: not implemented.
 - Data feasibility: tested separately under [experiments/data-feasibility](../experiments/data-feasibility/README.txt).
 
 ### Chapter 1 verification record
@@ -32,7 +35,7 @@ Checked during independent review on 2026-11-26, with no documentation correctio
 - Backend test suite re-run on this date: `npm test` passed 11/11, isolated from MongoDB and OpenAI.
 - Pre-existing work preserved: the untracked `experiments/` package and `AGENTS.md`/`docs/` were left intact; no unrelated files were modified.
 
-The next AI should start Chapter 3 only on explicit assignment from the owner. It should not repeat the Chapter 1–2 reviews, regenerate the experiment or implement later chapters without assignment.
+Chapters 3, 4 and 5 are delivered; wait for owner review. Chapter 6 requires a separate explicit assignment. Do not repeat completed chapters, regenerate the experiment or advance automatically.
 
 ## Maintaining this documentation
 

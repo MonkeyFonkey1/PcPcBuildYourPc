@@ -1,5 +1,11 @@
 # Project context and evidence
 
+## Current checkpoint (2026-11-27)
+
+Chapter 4 (data model) is implemented, verified and includes its review corrections: components and retailer offers are separate entities with MPN/GTN identity, category-specific unit-explicit specifications (validated on component writes), provenance/review/correction tracking, integer-bani RON money handling enforced at the storage boundary and saved-build snapshot contracts. The migration is reviewable and non-destructive (dry-run default, automatic indexing disabled in the migration process); no real data was migrated. AI-generated catalogue entries are stamped unverified at creation and cannot become retailer offers. See [the Chapter 4 outcome](chapters/04-data-model.md). Chapter 3 (with its five review corrections) preceded this.
+
+Chapter 5 (import, matching, review, refresh) is implemented, corrected after an independent review, and re-verified on 2026-11-27: operator CLI commands stage, review, publish and refresh catalogue data from Open Icecat (free content), evoMAG (explicit URL manifests) and a CSV/manufacturer fallback, with revision-bound approvals, exact-match-only publication, persisted conflict resolution, atomic refresh writes and disabled-by-default scheduled jobs. The corrected demonstration achieved complete-build catalogue coverage (23 components with integer-bani RON offers across all eight categories) on a disposable database; the owner's data was not modified. See [the Chapter 5 outcome](chapters/05-import-and-review.md). Chapter 6 requires a separate explicit assignment.
+
 ## Product and repository
 
 PCPC helps visitors choose compatible desktop-PC components, generate a configuration within a budget and save builds. The owner wants a usable application that runs locally most of the time and can occasionally be hosted publicly. The initial market is Romania and the currency is RON.
@@ -12,7 +18,7 @@ The owner originally used GPT-generated specifications and prices because a suit
 | [Frontend](../PCPC_BuildYourPc_Frontend-main/package.json) | React, TypeScript, Vite, React Router, Axios, CSS Modules |
 | [Experiment](../experiments/data-feasibility/README.txt) | Standalone Python proof of data collection and limited build selection |
 
-Backend source currently has config, controllers, middleware, models, routes, schemas, services and utils folders. The owner explicitly wants to preserve this modular layered style.
+Backend source has config, controllers, middleware, models, routes, schemas, repositories, services, domain/compatibility, integrations/openai, jobs and errors, with separate app/server entry points. The owner explicitly wants to preserve this modular layered style.
 
 ## Known implementation gaps
 
@@ -20,14 +26,14 @@ These are observations from the current source, not a request to fix them during
 
 | Observation | Evidence | Planned chapter |
 | --- | --- | --- |
-| AI-generated component facts are saved into the catalogue; automatic totals are not enforced against the budget | [Automatic build controller](../PCPC_BuildYourPC_Backend-main/src/controllers/autoBuildController.ts) | 4–5, 8 |
-| Automatic and manual validators have different coverage | [AI validator](../PCPC_BuildYourPC_Backend-main/src/utils/AICompatibilityChecker.ts), [manual validator](../PCPC_BuildYourPC_Backend-main/src/utils/CompatibiltyChecker.ts) | 6 |
-| Replacement saves the result without a full compatibility recheck | [Session controller](../PCPC_BuildYourPC_Backend-main/src/controllers/sessionBuildsController.ts) | 6–7 |
+| AI-generated component facts are saved into the catalogue; automatic totals are not enforced against the budget | [Automatic build service](../PCPC_BuildYourPC_Backend-main/src/services/autoBuildService.ts) | 4–5, 8 |
+| Automatic and manual validators have different coverage | [AI validator](../PCPC_BuildYourPC_Backend-main/src/domain/compatibility/AICompatibilityChecker.ts), [manual validator](../PCPC_BuildYourPC_Backend-main/src/domain/compatibility/CompatibilityChecker.ts) | 6 |
+| Replacement saves the result without a full compatibility recheck | [Session service](../PCPC_BuildYourPC_Backend-main/src/services/sessionBuildsService.ts) | 6–7 |
 | Manual selections stay in frontend state while filtering uses saved session builds; a fresh browser lacks the session needed to load choices | [Manual screen](../PCPC_BuildYourPc_Frontend-main/src/screens/ManualBuild/ManualBuildScreen.tsx), [component controller](../PCPC_BuildYourPC_Backend-main/src/controllers/componentsController.ts) | 7 |
 | Cleanup queries session-level expiresAt, while expiry is inside builds | [Cleanup service](../PCPC_BuildYourPC_Backend-main/src/services/cleanupService.ts), [session model](../PCPC_BuildYourPC_Backend-main/src/models/sessionBuild.ts) | 7 |
 | Catalogue mutation routes are not protected; public access needs request limits and ownership checks | [Component routes](../PCPC_BuildYourPC_Backend-main/src/routes/componentsRoute.ts), [app setup](../PCPC_BuildYourPC_Backend-main/src/app.ts) | Alongside affected features, verified in 10 |
-| Money display and the AI prompt use inconsistent currencies | Frontend screens, [AI service](../PCPC_BuildYourPC_Backend-main/src/services/chatgptService.ts) | 4, 7 |
-| The AI service defaults to gpt-3.5-turbo | [AI service](../PCPC_BuildYourPC_Backend-main/src/services/chatgptService.ts) | 9 |
+| Money display and the AI prompt use inconsistent currencies | Frontend screens, [AI service](../PCPC_BuildYourPC_Backend-main/src/integrations/openai/openaiService.ts) | 4, 7 |
+| The AI service defaults to gpt-3.5-turbo | [AI service](../PCPC_BuildYourPC_Backend-main/src/integrations/openai/openaiService.ts) | 9 |
 | Resolved in Chapter 2: hardcoded frontend API URLs and CORS (now configured), and the Express 4/Express 5 type mismatch (matched types). See [the Chapter 2 outcome](chapters/02-technical-foundation.md). | — | — |
 
 Dependency versions and provider features must be checked again when their chapter starts. A complete dependency/security audit has not been performed. Do not infer that React or Express needs replacing because a version is older.

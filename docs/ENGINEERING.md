@@ -48,12 +48,15 @@ Current commands, run within the corresponding package directory:
 
 | Package | Command | Purpose |
 | --- | --- | --- |
-| Backend | npm test | Isolated test suite (no MongoDB or OpenAI access) |
+| Backend | npm test | Test suite (no OpenAI or paid-service access; MongoDB-backed persistence checks skip with an explanation when no database is reachable) |
 | Backend | npm run build | TypeScript compilation |
 | Backend | npm run verify | Tests and compilation together |
+| Backend | npm run migrate:data-model | Data-model migration. Dry-run by default; `-- --write` applies after review and backup |
+| Backend | npm run import:csv / import:evomag / import:icecat / import:review / refresh:offers | Catalogue import, review and refresh CLI (Chapter 5; see [its outcome](chapters/05-import-and-review.md)) |
+| Frontend | npm test | API configuration regression tests using Node's built-in runner |
 | Frontend | npm run build | Type checking and Vite production build |
 | Frontend | npm run lint | ESLint |
-| Frontend | npm run verify | Build and lint together |
+| Frontend | npm run verify | Configuration tests, build and lint together |
 | Root | npm run verify | Backend verify, then frontend verify; also run by [.github/workflows/verify.yml](../.github/workflows/verify.yml) on Node 26 without credentials |
 
 The backend has no lint command today. The supported runtime is Node 26 LTS (see `.nvmrc` and the `engines` fields); Chapter 2 recorded the upgrade decisions and remaining deferred majors in [its outcome file](chapters/02-technical-foundation.md).

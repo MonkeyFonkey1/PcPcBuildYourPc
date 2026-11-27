@@ -69,13 +69,19 @@ PCPCBUILDYOURPC/
 ├── PCPC_BuildYourPC_Backend-main/
 │   ├── src/
 │   │   ├── config/          MongoDB configuration
-│   │   ├── controllers/     Request handling and application workflows
+│   │   ├── controllers/     HTTP translation and service delegation
 │   │   ├── middleware/      Request validation
 │   │   ├── models/          Mongoose models
 │   │   ├── routes/          Express API routes
 │   │   ├── schemas/         Joi validation schemas
-│   │   ├── services/        OpenAI and cleanup services
-│   │   └── utils/           Compatibility rules
+│   │   ├── services/        Application workflows and cleanup
+│   │   ├── repositories/    Persistence and plain-record mapping
+│   │   ├── domain/          Pure compatibility rules
+│   │   ├── integrations/    OpenAI provider boundary
+│   │   ├── jobs/            Explicit hourly scheduling
+│   │   ├── errors/          Application errors and HTTP mapping
+│   │   ├── app.ts           Side-effect-free Express construction
+│   │   └── server.ts        HTTP readiness, rollback and shutdown
 │   ├── .env.example
 │   ├── package.json
 │   └── tsconfig.json
@@ -128,6 +134,8 @@ OPENAI_MODEL=replace_with_a_model_available_to_your_API_project
 
 For MongoDB Atlas, replace `MONGO_URI` with the connection string supplied by Atlas. `FRONTEND_ORIGIN` accepts a comma-separated list of allowed frontend origins; it defaults to `http://localhost:5173`, and a wildcard `*` is rejected because requests carry credentials.
 
+Both origin settings accept HTTP(S) origins only. A trailing slash is normalized; paths, query strings, fragments, embedded credentials and wildcard hosts are rejected. Duplicate normalized `FRONTEND_ORIGIN` entries are rejected. Validation errors identify the setting without echoing its value.
+
 The frontend reads its backend address from `VITE_API_BASE_URL` in `PCPC_BuildYourPc_Frontend-main/.env` (create it from the `.env.example` there). It must be the backend origin without the `/api` prefix; it defaults to `http://localhost:3000`. Vite embeds `VITE_*` variables into the browser bundle, so no secrets belong in that file.
 
 `MONGO_URI` is required because the component and session endpoints use MongoDB. `OPENAI_API_KEY` may be left empty when demonstrating only the manual and saved-build flows. In that case the backend still starts, while the automatic-build endpoint returns `503 Service Unavailable` without making an OpenAI request.
@@ -169,7 +177,7 @@ npm run build
 npm start
 ```
 
-`npm run build` compiles TypeScript into `dist/`, and `npm start` runs `dist/app.js`.
+`npm run build` compiles TypeScript into `dist/`, and `npm start` runs `dist/server.js` (the executable entry point that owns database connection, job registration and shutdown).
 
 ### Backend Tests
 
@@ -314,7 +322,7 @@ AI output is parsed as structured JSON, normalized and checked before it is stor
 
 | Command | Description |
 | --- | --- |
-| `npm run verify` | Runs backend tests and build, then frontend build and lint. The same checks run in [GitHub Actions](.github/workflows/verify.yml) without any credentials. |
+| `npm run verify` | Runs backend tests and build, then frontend tests, build and lint. The same checks run in [GitHub Actions](.github/workflows/verify.yml) without any credentials. |
 
 ### Backend
 
@@ -323,7 +331,13 @@ AI output is parsed as structured JSON, normalized and checked before it is stor
 | `npm run dev` | Run the TypeScript backend with Nodemon. |
 | `npm run build` | Compile the backend to `dist/`. |
 | `npm start` | Run the compiled backend. |
-| `npm test` | Run the isolated backend test suite without MongoDB or OpenAI calls. |
+| `npm run migrate:data-model` | Data-model migration: dry-run by default; add `-- --write` to apply after reviewing the dry-run result and backing up (`mongodump`). |
+| `npm run import:csv` | Catalogue import from CSV: preview by default; `-- <file> --stage` stages, `--publish` publishes exact matches. See `examples/`. |
+| `npm run import:evomag` | Import evoMAG offers from an explicit URL manifest (`-- <manifest.json> [--stage\|--publish]`). |
+| `npm run import:icecat` | Import free Open Icecat specifications (`-- <manifest.json> [--stage\|--publish]`). |
+| `npm run import:review` | Review staged candidates: `list`, `show <id>`, `approve <id>`, `reject <id> <reason>`, `publish [id]`. |
+| `npm run refresh:offers` | One-off offer refresh (`-- --components id1,id2` to scope); scheduled refreshing requires `IMPORT_JOBS_ENABLED=true`. |
+| `npm test` | Run the backend test suite (no OpenAI calls; MongoDB-backed persistence checks skip with an explanation when no database is reachable). |
 | `npm run format` | Format backend files with Prettier. |
 
 ### Frontend
@@ -333,6 +347,7 @@ AI output is parsed as structured JSON, normalized and checked before it is stor
 | `npm run dev` | Start the Vite development server. |
 | `npm run build` | Type-check and build the frontend. |
 | `npm run preview` | Preview the production build. |
+| `npm test` | Test the frontend API origin parser with Node's built-in runner; no browser, server or new test dependency is needed. |
 | `npm run lint` | Run ESLint. |
 
 ## Project Purpose

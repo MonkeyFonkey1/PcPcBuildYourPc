@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { CompatibilityChecker } from '../src/utils/CompatibiltyChecker';
+import { CompatibilityChecker } from '../src/domain/compatibility/CompatibilityChecker';
 
 describe('CompatibilityChecker filters', () => {
     it('rejects CPUs with an incompatible socket', () => {

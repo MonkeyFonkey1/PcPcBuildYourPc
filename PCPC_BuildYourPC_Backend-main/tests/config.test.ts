@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import cors from 'cors';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
     ConfigurationError,
     getRequiredMongoUri,
@@ -116,6 +118,56 @@ describe('normalizeOrigin', () => {
     it('returns scheme://host[:port] with host casing and default ports normalized', () => {
         assert.equal(normalizeOrigin('HTTPS://PCPC.Example.COM:443'), 'https://pcpc.example.com');
         assert.equal(normalizeOrigin('http://LOCALhost:5173/'), 'http://localhost:5173');
+    });
+
+    it('rejects wildcard hosts and inputs that URL would silently repair', () => {
+        for (const value of [
+            'https://*.example.com',
+            'https:pcpc.example.com',
+            'https:///pcpc.example.com',
+            'https://pcpc.example.com/a/..',
+            'https://pcpc.exa\nmple.com',
+            'https://pcpc.example.com\\',
+        ]) {
+            assert.throws(() => normalizeOrigin(value), ConfigurationError);
+        }
+    });
+
+    it('does not disclose credentials or query tokens in configuration errors', () => {
+        for (const value of [
+            'https://user:private-value@pcpc.example.com',
+            'https://user:private-value@',
+            'https://pcpc.example.com/?token=private-value',
+        ]) {
+            assert.throws(() => normalizeOrigin(value), (error: unknown) => {
+                assert.ok(error instanceof ConfigurationError);
+                assert.ok(!error.message.includes('private-value'));
+                return true;
+            });
+        }
+    });
+
+    it('authorizes a browser origin after normalizing the configured slash', () => {
+        const config = parseConfig({ FRONTEND_ORIGIN: 'https://pcpc.example.com/' });
+        for (const origin of ['https://pcpc.example.com', 'https://foreign.example.com']) {
+            const headers = new Map<string, string | number | readonly string[]>();
+            const request = { method: 'GET', headers: { origin } } as IncomingMessage;
+            const response = {
+                setHeader(name: string, value: string | number | readonly string[]) {
+                    headers.set(name.toLowerCase(), value);
+                },
+                getHeader(name: string) {
+                    return headers.get(name.toLowerCase());
+                },
+            } as ServerResponse;
+            let continued = false;
+            cors({ origin: config.frontendOrigins, credentials: true })(request, response, () => {
+                continued = true;
+            });
+            assert.ok(continued);
+            assert.equal(headers.get('access-control-allow-origin'),
+                origin === 'https://pcpc.example.com' ? origin : undefined);
+        }
     });
 });
 

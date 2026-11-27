@@ -1,9 +1,12 @@
-import { IComponent } from '../models/component';
+import { ComponentRecord } from './componentRecord';
 
+// Compatibility rules applied to AI-generated builds before acceptance.
+// Its coverage intentionally differs from CompatibilityChecker; consolidating
+// the two engines is Chapter 6 work and must not happen silently here.
 export class AICompatibilityChecker {
-    private components: IComponent[];
+    private components: ComponentRecord[];
 
-    constructor(components: IComponent[]) {
+    constructor(components: ComponentRecord[]) {
         this.components = components;
     }
 
