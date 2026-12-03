@@ -1,3 +1,5 @@
+import { BuildCompatibilityReport } from '../domain/compatibility/results';
+
 // Focused application errors. Services raise these instead of encoding
 // outcomes as HTTP responses; the controller boundary maps them to responses.
 export class ApplicationError extends Error {
@@ -33,5 +35,24 @@ export class NotFoundError extends ApplicationError {
 export class ServiceUnavailableError extends ApplicationError {
     constructor(message: string) {
         super(message, 503);
+    }
+}
+
+// Raised when a build fails compatibility acceptance (incompatible results,
+// or blocking unknowns on the automatic path). Keeps the plain issues array
+// for existing frontend contracts and adds the structured engine report
+// (rule, status, blocking, explanation, involved).
+export class CompatibilityIssuesError extends ApplicationError {
+    readonly report: BuildCompatibilityReport;
+
+    constructor(report: BuildCompatibilityReport, blockUnknowns = true) {
+        super('Compatibility issues found', 400, {
+            issues: report.results
+                .filter(result => result.status === 'incompatible'
+                    || (blockUnknowns && result.status === 'unknown' && result.blocking))
+                .map(result => result.explanation),
+            report,
+        });
+        this.report = report;
     }
 }

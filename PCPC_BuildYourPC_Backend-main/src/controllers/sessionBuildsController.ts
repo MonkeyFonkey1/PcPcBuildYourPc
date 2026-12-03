@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { respondToServiceError } from '../errors/httpMapping';
 import * as sessionBuildsService from '../services/sessionBuildsService';
-import { BuildRecord } from '../repositories/sessionBuildRepository';
 
 export const getAllBuildsInSession = async (req: Request, res: Response): Promise<void> => {
     try {
@@ -48,15 +47,19 @@ export const deleteBuildById = async (req: Request, res: Response): Promise<void
 
 export const validateSessionBuild = async (req: Request, res: Response): Promise<void> => {
     try {
-        const { issues } = await sessionBuildsService.validateSessionBuild(req.body.sessionId);
+        const { issues, warnings } = await sessionBuildsService.validateSessionBuild(req.body.sessionId);
 
         if (issues.length > 0) {
             res.status(400).json({
                 message: 'Compatibility issues found',
                 issues,
+                warnings,
             });
         } else {
-            res.status(200).json({ message: 'Build is fully compatible!' });
+            res.status(200).json({
+                message: warnings.length ? 'Build has unverified compatibility checks.' : 'Build is fully compatible!',
+                warnings,
+            });
         }
     } catch (error) {
         respondToServiceError(res, error, 'Error validating compatibility');
@@ -66,7 +69,7 @@ export const validateSessionBuild = async (req: Request, res: Response): Promise
 export const validateComponentStepByStep = async (req: Request, res: Response): Promise<void> => {
     try {
         const { type, modelName } = req.body;
-        const { issues } = await sessionBuildsService.validateComponentStepByStep(
+        const { issues, warnings } = await sessionBuildsService.validateComponentStepByStep(
             req.params.sessionId,
             type,
             modelName
@@ -76,10 +79,13 @@ export const validateComponentStepByStep = async (req: Request, res: Response): 
             res.status(400).json({
                 message: 'Compatibility issues found',
                 issues,
+                warnings,
             });
         } else {
             res.status(200).json({
-                message: `Component ${type} (${modelName}) is compatible.`,
+                message: warnings.length ? `Component ${type} (${modelName}) has unverified compatibility checks.`
+                    : `Component ${type} (${modelName}) is compatible.`,
+                warnings,
             });
         }
     } catch (error) {
@@ -90,13 +96,13 @@ export const validateComponentStepByStep = async (req: Request, res: Response): 
 export const replaceComponentInBuild = async (req: Request, res: Response): Promise<void> => {
     try {
         const { sessionId, buildId, componentType, newComponentId } = req.body;
-        const { build } = await sessionBuildsService.replaceComponentInBuild({
+        const { build, warnings } = await sessionBuildsService.replaceComponentInBuild({
             sessionId,
             buildId,
             componentType,
             newComponentId,
         });
-        res.status(200).json({ message: 'Component replaced successfully', build });
+        res.status(200).json({ message: 'Component replaced successfully', build, warnings });
     } catch (error) {
         respondToServiceError(res, error, 'Failed to replace component');
     }

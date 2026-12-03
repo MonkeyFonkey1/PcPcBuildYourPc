@@ -27,8 +27,7 @@ These are observations from the current source, not a request to fix them during
 | Observation | Evidence | Planned chapter |
 | --- | --- | --- |
 | AI-generated component facts are saved into the catalogue; automatic totals are not enforced against the budget | [Automatic build service](../PCPC_BuildYourPC_Backend-main/src/services/autoBuildService.ts) | 4–5, 8 |
-| Automatic and manual validators have different coverage | [AI validator](../PCPC_BuildYourPC_Backend-main/src/domain/compatibility/AICompatibilityChecker.ts), [manual validator](../PCPC_BuildYourPC_Backend-main/src/domain/compatibility/CompatibilityChecker.ts) | 6 |
-| Replacement saves the result without a full compatibility recheck | [Session service](../PCPC_BuildYourPC_Backend-main/src/services/sessionBuildsService.ts) | 6–7 |
+| The unified compatibility engine needs catalogue data for installed BIOS support and M.2 SATA slot protocols | [Chapter 6 compatibility engine](chapters/06-compatibility-engine.md) | Catalogue coverage follow-up |
 | Manual selections stay in frontend state while filtering uses saved session builds; a fresh browser lacks the session needed to load choices | [Manual screen](../PCPC_BuildYourPc_Frontend-main/src/screens/ManualBuild/ManualBuildScreen.tsx), [component controller](../PCPC_BuildYourPC_Backend-main/src/controllers/componentsController.ts) | 7 |
 | Cleanup queries session-level expiresAt, while expiry is inside builds | [Cleanup service](../PCPC_BuildYourPC_Backend-main/src/services/cleanupService.ts), [session model](../PCPC_BuildYourPC_Backend-main/src/models/sessionBuild.ts) | 7 |
 | Catalogue mutation routes are not protected; public access needs request limits and ownership checks | [Component routes](../PCPC_BuildYourPC_Backend-main/src/routes/componentsRoute.ts), [app setup](../PCPC_BuildYourPC_Backend-main/src/app.ts) | Alongside affected features, verified in 10 |

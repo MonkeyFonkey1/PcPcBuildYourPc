@@ -8,6 +8,7 @@ import {
     addComponent,
     deleteComponent,
     getComponentById,
+    getCompatibleMotherboards,
     searchCompatibleComponents,
     searchComponentsWithoutCompatibility,
     updateComponent,
@@ -157,6 +158,43 @@ describe('searchCompatibleComponents', () => {
         assert.equal((cacheCreate as any).queryType, 'compatibility_search');
         assert.ok((cacheCreate as any).queryParams);
     });
+    it('filters PSU candidates with the CPU and GPU from the latest build', async () => {
+        patch(sessionBuildRepository, 'findSession', async () => ({
+            sessionId: 'session-123',
+            builds: [{ components: [
+                { type: 'CPU', modelName: 'CPU', price: 100, specs: { tdpWatts: 125 } },
+                { type: 'GPU', modelName: 'GPU', price: 200, specs: { tdpWatts: 300 } },
+            ] }],
+        }));
+        patch(cachedQueryRepository, 'findFresh', async () => null);
+        patch(cachedQueryRepository, 'create', async () => undefined);
+        const adequate = { type: 'PSU', modelName: '650 W', price: 100, specs: { wattage: 650 } };
+        patch(componentRepository, 'findByQuery', async () => [
+            adequate,
+            { ...adequate, modelName: '450 W', specs: { wattage: 450 } },
+        ]);
+
+        assert.deepEqual(await searchCompatibleComponents('PSU', 'session-123'), [adequate]);
+    });
+
+    it('filters the motherboard endpoint through the engine, including RAM slots', async () => {
+        patch(sessionBuildRepository, 'findSession', async () => ({
+            sessionId: 'session-123',
+            builds: [{ components: [
+                { type: 'RAM', modelName: 'Kit', price: 100, specs: { memoryType: 'DDR5', moduleCount: 4 } },
+            ] }],
+        }));
+        patch(cachedQueryRepository, 'findFresh', async () => null);
+        patch(cachedQueryRepository, 'create', async () => undefined);
+        const fits = { ...motherboard, specs: { ...motherboard.specs, memorySlots: 4 } };
+        patch(componentRepository, 'findByQuery', async () => [
+            fits,
+            { ...motherboard, modelName: 'Two slots', specs: { ...motherboard.specs, memorySlots: 2 } },
+        ]);
+
+        assert.deepEqual(await getCompatibleMotherboards('session-123'), [fits]);
+    });
+
 });
 
 describe('getComponentById', () => {

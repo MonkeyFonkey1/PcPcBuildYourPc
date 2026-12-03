@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, afterEach, before, describe, it } from 'node:test';
 import { ApplicationError, ServiceUnavailableError } from '../src/errors/applicationErrors';
-import { AICompatibilityChecker } from '../src/domain/compatibility/AICompatibilityChecker';
 import * as componentRepository from '../src/repositories/componentRepository';
 import * as sessionBuildRepository from '../src/repositories/sessionBuildRepository';
 import * as openaiService from '../src/integrations/openai/openaiService';
@@ -110,14 +109,13 @@ describe('generateAutomaticBuild', () => {
     it('rejects builds with compatibility issues as a bad request', async () => {
         patch(openaiService as any, 'getRecommendedParts', async () => ({
             CPU: 'Test CPU',
+            Motherboard: 'Test Board',
         }));
-        patch(componentRepository as any, 'findOneByModelName', async () => ({
-            type: 'CPU',
-            modelName: 'Test CPU',
-            price: 300,
-            specs: {},
-        }));
-        patch(AICompatibilityChecker.prototype as any, 'validate', () => ['Socket mismatch']);
+        patch(componentRepository as any, 'findOneByModelName', async (modelName: string) => (
+            modelName === 'Test CPU'
+                ? { type: 'CPU', modelName, price: 300, specs: { socket: 'LGA1700' } }
+                : { type: 'Motherboard', modelName, price: 500, specs: { socket: 'AM5' } }
+        ));
 
         await assert.rejects(
             () => generateAutomaticBuild({ budget: 4000, preferences: 'gaming' }),
@@ -125,7 +123,38 @@ describe('generateAutomaticBuild', () => {
                 assert.ok(error instanceof ApplicationError);
                 assert.equal(error.statusCode, 400);
                 assert.equal(error.message, 'Compatibility issues found');
-                assert.deepEqual(error.payload, { issues: ['Socket mismatch'] });
+                const payload = error.payload as {
+                    issues: string[];
+                    report: { overall: string; results: { rule: string }[] };
+                };
+                assert.equal(payload.issues.length, 1);
+                assert.match(payload.issues[0], /lga1700/i);
+                assert.match(payload.issues[0], /am5/i);
+                assert.equal(payload.report.overall, 'incompatible');
+                assert.equal(payload.report.results[0].rule, 'cpu-socket');
+                return true;
+            }
+        );
+    });
+
+    it('rejects builds with blocking unknowns as a bad request', async () => {
+        patch(openaiService as any, 'getRecommendedParts', async () => ({
+            CPU: 'Test CPU',
+            Motherboard: 'Test Board',
+        }));
+        patch(componentRepository as any, 'findOneByModelName', async (modelName: string) => (
+            modelName === 'Test CPU'
+                ? { type: 'CPU', modelName, price: 300, specs: {} }
+                : { type: 'Motherboard', modelName, price: 500, specs: { socket: 'AM5' } }
+        ));
+
+        await assert.rejects(
+            () => generateAutomaticBuild({ budget: 4000, preferences: 'gaming' }),
+            (error: any) => {
+                assert.equal(error.statusCode, 400);
+                const payload = error.payload as { issues: string[]; report: { overall: string } };
+                assert.equal(payload.report.overall, 'unknown');
+                assert.ok(payload.issues.length > 0);
                 return true;
             }
         );

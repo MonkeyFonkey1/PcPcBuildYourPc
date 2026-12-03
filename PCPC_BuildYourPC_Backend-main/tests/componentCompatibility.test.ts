@@ -11,18 +11,16 @@ describe('component compatibility helpers', () => {
         assert.equal(getComponentSocket({ specs: { socket: 'LGA1700' } }), 'lga1700');
     });
 
-    it('includes normalized socket and form factor in the cache key', () => {
-        const atxKey = buildCompatibilityCacheKey('Case', {
-            socket: ' AM5 ',
-            specs: { memoryType: 'DDR5', formFactor: 'ATX' },
-        });
-        const microAtxKey = buildCompatibilityCacheKey('Case', {
-            socket: 'am5',
-            specs: { memoryType: 'ddr5', formFactor: 'Micro-ATX' },
-        });
+    it('includes motherboard limits and preserves the number of installed parts in the cache key', () => {
+        const board = {
+            type: 'Motherboard', modelName: 'Board', price: 500,
+            specs: { memoryType: 'DDR5', formFactor: 'ATX', memorySlots: 2, maxMemoryGb: 32 },
+        };
+        const ram = { type: 'RAM', modelName: 'Kit', price: 100, specs: { capacityGb: 16 } };
+        const key = buildCompatibilityCacheKey('RAM', [board, ram]);
+        const higherLimits = { ...board, specs: { ...board.specs, memorySlots: 4, maxMemoryGb: 64 } };
 
-        assert.equal(atxKey.motherboardSocket, 'am5');
-        assert.equal(atxKey.formFactor, 'atx');
-        assert.notDeepEqual(atxKey, microAtxKey);
+        assert.notDeepEqual(key, buildCompatibilityCacheKey('RAM', [higherLimits, ram]));
+        assert.notDeepEqual(key, buildCompatibilityCacheKey('RAM', [board, ram, ram]));
     });
 });

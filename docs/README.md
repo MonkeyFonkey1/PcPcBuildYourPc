@@ -21,7 +21,8 @@ The [root README](../README.md) remains the current setup guide. Its description
 - Chapter 3 backend structure: implemented and verified after all five independent-review corrections (2026-11-27); owner review pending. `app.ts`/`server.ts` are split, scheduled jobs, repositories, services, pure compatibility domain and the OpenAI integration have explicit boundaries, and the backend test suite covers the refactor without external services. See [the Chapter 3 outcome](chapters/03-backend-structure.md).
 - Chapter 4 data model: complete (2026-11-27), including follow-up fixes for strict specification/snapshot types, category-only changes and mandatory original correction values. Components and retailer offers are separate entities with exact identity (MPN/GTN), unit-explicit category specifications, provenance/review/correction tracking, integer-bani RON money handling, saved-build snapshot contracts and a reviewable non-destructive migration (dry-run default; no real data migrated). See [the Chapter 4 outcome](chapters/04-data-model.md).
 - Chapter 5 import/review/refresh: implemented, corrected after an independent review, and re-verified on 2026-11-27; owner review pending. Operator CLI commands stage, review, publish and refresh catalogue data from Open Icecat (free content), evoMAG (explicit URL manifests) and CSV/manufacturer fallbacks, with revision-bound approvals, exact-match-only publication, conflict resolution, atomic refresh writes and disabled-by-default scheduling; the corrected demonstration achieved complete-build catalogue coverage (23 components, all categories with offers) on a disposable database only. See [the Chapter 5 outcome](chapters/05-import-and-review.md).
-- Production improvements in Chapters 6–12: not implemented.
+- Chapter 6 compatibility engine: complete (4 of 4 stages, finished 2026-12-03); owner review pending. One engine (`src/domain/compatibility/engine.ts`) now serves manual validation, step-by-step checks, replacements, automatic builds and the compatibility search, with rule families for CPU/motherboard socket and installed BIOS support, RAM, case fit, GPU length, storage ports, PSU headroom/connectors and CPU cooler. Unknown critical specs block automatic selection but only warn in manual builds (decision D14); the legacy `CompatibilityChecker`/`AICompatibilityChecker` and their test file were deleted after the switchover. Known gaps (documented, not silent): PSU/GPU connector fields, RAM DIMM/SO-DIMM format, GPU height and cooler RAM clearance are not in the Chapter 4 spec model yet. Installed BIOS support data is needed for automatic acceptance, and existing importers do not populate it. See [the Chapter 6 brief](chapters/06-compatibility-engine.md).
+- Remaining production improvements in Chapters 7–12: not implemented (Chapter 7 requires a separate explicit assignment).
 - Data feasibility: tested separately under [experiments/data-feasibility](../experiments/data-feasibility/README.txt).
 
 ### Chapter 1 verification record
@@ -35,7 +36,7 @@ Checked during independent review on 2026-11-26, with no documentation correctio
 - Backend test suite re-run on this date: `npm test` passed 11/11, isolated from MongoDB and OpenAI.
 - Pre-existing work preserved: the untracked `experiments/` package and `AGENTS.md`/`docs/` were left intact; no unrelated files were modified.
 
-Chapters 3, 4 and 5 are delivered; wait for owner review. Chapter 6 requires a separate explicit assignment. Do not repeat completed chapters, regenerate the experiment or advance automatically.
+Chapters 3 through 6 are delivered for owner review. Chapter 7 requires a separate explicit assignment.
 
 ## Maintaining this documentation
 

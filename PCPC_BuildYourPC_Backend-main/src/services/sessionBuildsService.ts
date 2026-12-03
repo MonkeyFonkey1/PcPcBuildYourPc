@@ -1,7 +1,9 @@
 import { v4 as uuidv4 } from 'uuid';
-import { CompatibilityChecker } from '../domain/compatibility/CompatibilityChecker';
+import { canonicalCategory } from '../domain/catalog/categorySpecs';
+import { checkBuild, isMultiComponentCategory } from '../domain/compatibility/engine';
+import { aggregateCheckResults, BuildCompatibilityReport } from '../domain/compatibility/results';
 import { ComponentRecord } from '../domain/compatibility/componentRecord';
-import { BadRequestError, NotFoundError, ValidationError } from '../errors/applicationErrors';
+import { BadRequestError, CompatibilityIssuesError, NotFoundError, ValidationError } from '../errors/applicationErrors';
 import { sessionBuildSchema } from '../schemas/sesionBuildSchema';
 import * as componentRepository from '../repositories/componentRepository';
 import * as sessionBuildRepository from '../repositories/sessionBuildRepository';
@@ -15,6 +17,42 @@ export interface SaveBuildInput {
     aiGenerated: boolean;
     createdAt?: Date;
     expiresAt?: Date;
+}
+
+// Manual build validation: incompatible results fail (the controller turns
+// non-empty issues into a 400), unknowns only warn so the save is never
+// blocked by missing catalogue data.
+function failingIssues(report: BuildCompatibilityReport): string[] {
+    return report.results.filter(result => result.status === 'incompatible')
+        .map(result => result.explanation);
+}
+
+function warningIssues(report: BuildCompatibilityReport): string[] {
+    return report.results.filter(result => result.status === 'unknown')
+        .map(result => result.explanation);
+}
+
+async function resolveComponents(
+    references: BuildRecord['components'],
+): Promise<ComponentRecord[]> {
+    if (references.length === 0) return [];
+    const stored = await componentRepository.findByExactModelNames(
+        references.map(component => component.modelName)
+    );
+    const storedByName = new Map(
+        stored.map(component => [component.modelName.trim().toLowerCase(), component])
+    );
+    return references.map(({ type, modelName, price }) =>
+        storedByName.get(modelName.trim().toLowerCase()) ?? { type, modelName, price, specs: {} }
+    );
+}
+
+function acceptManualBuild(components: ComponentRecord[]): string[] {
+    const report = checkBuild(components);
+    if (failingIssues(report).length > 0) {
+        throw new CompatibilityIssuesError(report, false);
+    }
+    return warningIssues(report);
 }
 
 export async function getAllBuildsInSession(sessionId: string): Promise<BuildRecord[]> {
@@ -38,7 +76,7 @@ export async function getBuildById(sessionId: string, buildId: string): Promise<
     return build;
 }
 
-export async function createOrUpdateBuild(input: SaveBuildInput): Promise<SessionRecord> {
+export async function createOrUpdateBuild(input: SaveBuildInput): Promise<SessionRecord & { warnings: string[] }> {
     let { sessionId } = input;
     const { buildId, components, totalPrice, aiGenerated } = input;
 
@@ -58,7 +96,8 @@ export async function createOrUpdateBuild(input: SaveBuildInput): Promise<Sessio
         throw new ValidationError('Validation error', error.details);
     }
 
-    return sessionBuildRepository.upsertAndSaveBuilds(sessionId, builds => {
+    const warnings = acceptManualBuild(await resolveComponents(components));
+    const session = await sessionBuildRepository.upsertAndSaveBuilds(sessionId, builds => {
         const existingBuildIndex = builds.findIndex(b => b.buildId === buildId);
 
         if (existingBuildIndex !== -1) {
@@ -81,6 +120,7 @@ export async function createOrUpdateBuild(input: SaveBuildInput): Promise<Sessio
             });
         }
     });
+    return { ...session, warnings };
 }
 
 export async function deleteBuildById(sessionId: string, buildId: string): Promise<void> {
@@ -96,32 +136,17 @@ export async function deleteBuildById(sessionId: string, buildId: string): Promi
     }
 }
 
-// Collects the distinct components referenced by the session's builds.
-function collectUniqueComponents(session: SessionRecord) {
-    const components = session.builds.flatMap(b => b.components);
-    return components.filter((component, index, self) => {
-        if (!component || Object.keys(component).length === 0) return false;
-        return (
-            self.findIndex(
-                c => c?.type === component?.type && c?.modelName === component?.modelName
-            ) === index
-        );
-    });
-}
-
 export async function validateSessionBuild(
     sessionId: string
-): Promise<{ issues: string[] }> {
+): Promise<{ issues: string[]; warnings: string[] }> {
     const session = await sessionBuildRepository.findSession(sessionId);
     if (!session) {
         throw new NotFoundError('Session build not found');
     }
 
-    const uniqueComponents = collectUniqueComponents(session);
+    const references = session.builds.flatMap(build => build.components);
 
-    const normalizedModelNames = uniqueComponents.map(c =>
-        c.modelName.trim().toLowerCase()
-    );
+    const normalizedModelNames = [...new Set(references.map(c => c.modelName.trim().toLowerCase()))];
 
     const fetchedComponents = await componentRepository.findByModelNames(normalizedModelNames);
 
@@ -138,16 +163,19 @@ export async function validateSessionBuild(
         );
     }
 
-    // Compatibility check
-    const checker = new CompatibilityChecker(fetchedComponents);
-    return { issues: checker.validate() };
+    // Compatibility check through the unified engine (Chapter 6)
+    const byName = new Map(fetchedComponents.map(part => [part.modelName.trim().toLowerCase(), part]));
+    const report = aggregateCheckResults(session.builds.flatMap(build =>
+        checkBuild(build.components.map(part => byName.get(part.modelName.trim().toLowerCase())!)).results
+    ));
+    return { issues: failingIssues(report), warnings: warningIssues(report) };
 }
 
 export async function validateComponentStepByStep(
     sessionId: string,
     type: string,
     modelName: string
-): Promise<{ issues: string[] }> {
+): Promise<{ issues: string[]; warnings: string[] }> {
     const session = await sessionBuildRepository.findSession(sessionId);
     if (!session) {
         throw new NotFoundError('Session not found');
@@ -158,13 +186,17 @@ export async function validateComponentStepByStep(
         throw new NotFoundError(`Component ${modelName} not found`);
     }
 
-    const currentComponents = session.builds[0]?.components || [];
-    const existingComponents = await componentRepository.findByExactModelNames(
-        currentComponents.map(c => c.modelName)
-    );
+    const category = canonicalCategory(type);
+    if (!category || canonicalCategory(newComponent.type) !== category) {
+        throw new BadRequestError('Component type does not match the requested category');
+    }
 
-    const checker = new CompatibilityChecker([...existingComponents, newComponent]);
-    return { issues: checker.validate() };
+    const currentComponents = session.builds.at(-1)?.components ?? [];
+    const remaining = isMultiComponentCategory(category)
+        ? currentComponents
+        : currentComponents.filter(part => canonicalCategory(part.type) !== category);
+    const report = checkBuild([...await resolveComponents(remaining), newComponent]);
+    return { issues: failingIssues(report), warnings: warningIssues(report) };
 }
 
 export async function replaceComponentInBuild(input: {
@@ -172,7 +204,7 @@ export async function replaceComponentInBuild(input: {
     buildId: string;
     componentType: string;
     newComponentId: string;
-}): Promise<{ build: BuildRecord }> {
+}): Promise<{ build: BuildRecord; warnings: string[] }> {
     const { sessionId, buildId, componentType, newComponentId } = input;
 
     const session = await sessionBuildRepository.findSession(sessionId);
@@ -190,14 +222,29 @@ export async function replaceComponentInBuild(input: {
         throw new NotFoundError('New component not found in the database');
     }
 
-    const updatedSession = await sessionBuildRepository.updateBuildsIfFound(sessionId, builds => {
+    const category = canonicalCategory(componentType);
+    if (!category || canonicalCategory(newComponent.type) !== category) {
+        throw new BadRequestError('Component type does not match the replacement category');
+    }
+
+    let replacementWarnings: string[] = [];
+    const updatedSession = await sessionBuildRepository.updateBuildsIfFound(sessionId, async builds => {
         const build = builds.find(b => b.buildId === buildId);
         if (!build) throw new NotFoundError('Build not found');
 
-        // Replace the old component
-        build.components = build.components.map(comp =>
-            comp.type === componentType ? newComponent : comp
+        const matchesCategory = (part: BuildRecord['components'][number]) =>
+            canonicalCategory(part.type) === category;
+        if (!build.components.some(matchesCategory)) {
+            throw new BadRequestError('Build has no component in the replacement category');
+        }
+
+        const resolved = await resolveComponents(build.components);
+        const projected = resolved.map((part, index) =>
+            matchesCategory(build.components[index]) ? newComponent : part
         );
+        replacementWarnings = acceptManualBuild(projected);
+
+        build.components = build.components.map(part => matchesCategory(part) ? newComponent : part);
 
         // Recalculate total price
         build.totalPrice = build.components.reduce((sum, comp) => sum + (Number(comp.price) || 0), 0);
@@ -207,7 +254,7 @@ export async function replaceComponentInBuild(input: {
         throw new NotFoundError('Session not found');
     }
 
-    const build = updatedSession.builds.find(b => b.buildId === buildId);
-    if (!build) throw new NotFoundError('Build not found');
-    return { build };
+    const updatedBuild = updatedSession.builds.find(b => b.buildId === buildId);
+    if (!updatedBuild) throw new NotFoundError('Build not found');
+    return { build: updatedBuild, warnings: replacementWarnings };
 }

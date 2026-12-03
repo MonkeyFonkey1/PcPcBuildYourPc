@@ -60,6 +60,8 @@ const cpuSpecs = Joi.object({
 const motherboardSpecs = Joi.object({
     socket: Joi.string(),
     chipset: Joi.string(),
+    // Complete CPU model list for the motherboard firmware known to be installed.
+    biosSupportedCpuModels: Joi.array().items(Joi.string().trim().min(1)).min(1),
     formFactor: Joi.string().valid('ATX', 'mATX', 'mITX', 'E-ATX'),
     memoryType: Joi.string(),
     memorySlots: positiveInt,
@@ -71,7 +73,7 @@ const motherboardSpecs = Joi.object({
 
 const ramSpecs = Joi.object({
     memoryType: Joi.string().valid('DDR3', 'DDR4', 'DDR5'),
-    capacityGb: positiveInt,
+    capacityGb: positiveInt, // Total capacity of the kit.
     moduleCount: positiveInt,
     // Transfer rate (MT/s) and clock (MHz) are different measurements.
     transferRateMtS: positiveInt,

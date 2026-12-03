@@ -63,6 +63,8 @@ The Chapter 4 data model implements these boundaries: exact components (`compone
 
 Compatibility returns compatible, incompatible or unknown with machine-readable reasons and readable explanations. The same engine evaluates every build workflow. Unknown critical values block automatic acceptance; manual workflows expose unresolved checks instead of claiming full compatibility.
 
+Chapter 6 implements this as one engine boundary: `src/domain/compatibility/engine.ts` exposes `checkBuild(components)` (structured `CheckResult` list aggregated into a `BuildCompatibilityReport`, worst status wins) and `listCompatible(category, buildComponents, candidates)` for candidate narrowing. The rule families live under `domain/compatibility/rules/` and stay pure domain code. Per decision D14, a rule whose critical input is missing reports `unknown` with `blocking: true`: automatic build acceptance refuses blocking unknowns and incompatible results via `CompatibilityIssuesError`, whose payload carries both a plain `issues: string[]` array for the existing frontend contract and the structured report; manual validation, saving and replacement reject incompatible results and surface unknowns as non-failing warnings. The legacy per-workflow checkers were removed after the switchover.
+
 Store explicit units and normalize once at the integration boundary. In particular, distinguish mm/cm, W, GB and MT/s/MHz. Money in the new model is integer bani plus currency. Source corrections must preserve old values/provenance and an explicit review trail.
 
 ## Optimizer boundary

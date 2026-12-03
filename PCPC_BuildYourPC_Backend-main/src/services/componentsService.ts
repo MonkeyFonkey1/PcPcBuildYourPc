@@ -1,9 +1,5 @@
-import {
-    buildCompatibilityCacheKey,
-    getComponentMemoryType,
-    getComponentSocket,
-} from '../domain/compatibility/componentAccessors';
-import { CompatibilityChecker } from '../domain/compatibility/CompatibilityChecker';
+import { buildCompatibilityCacheKey } from '../domain/compatibility/componentAccessors';
+import { listCompatible, supportsCompatibleFiltering } from '../domain/compatibility/engine';
 import { ComponentRecord } from '../domain/compatibility/componentRecord';
 import { BadRequestError, NotFoundError } from '../errors/applicationErrors';
 import * as componentRepository from '../repositories/componentRepository';
@@ -60,14 +56,9 @@ export async function searchCompatibleComponents(
         throw new NotFoundError('No build found in session');
     }
 
-    const motherboardFromBuild = build.components.find(c => c.type === 'Motherboard');
-    const motherboard = await getFullComponent(motherboardFromBuild);
-
-    if (!motherboard || !motherboard.specs) {
-        throw new BadRequestError('No valid motherboard specs found in build');
-    }
-
-    const cacheKey = buildCompatibilityCacheKey(type, motherboard);
+    const resolved = await Promise.all(build.components.map(getFullComponent));
+    const buildComponents = resolved.filter((part): part is ComponentRecord => part !== null);
+    const cacheKey = buildCompatibilityCacheKey(type, buildComponents);
 
     const cached = await cachedQueryRepository.findFresh(
         'compatibility_search',
@@ -80,24 +71,11 @@ export async function searchCompatibleComponents(
         return cached;
     }
 
-    let compatibleComponents = await componentRepository.findByQuery({ type });
+    const candidates = await componentRepository.findByQuery({ type });
 
-    const checker = new CompatibilityChecker([]);
-
-    switch (type) {
-        case 'RAM':
-            compatibleComponents = checker.getCompatibleRAM(motherboard, compatibleComponents);
-            break;
-        // Storage filtering stays disabled here; enabling it is part of the
-        // Chapter 6 compatibility consolidation, not this structural refactor.
-        case 'CPU':
-            compatibleComponents = checker.getCompatibleCPUs(motherboard, compatibleComponents);
-            break;
-        case 'Case':
-        case 'PC Case':
-            compatibleComponents = checker.getCompatibleCases(motherboard, compatibleComponents);
-            break;
-    }
+    const compatibleComponents = supportsCompatibleFiltering(type)
+        ? listCompatible(type, buildComponents, candidates)
+        : candidates;
 
     await cachedQueryRepository.create('compatibility_search', cacheKey, compatibleComponents);
 
@@ -107,44 +85,7 @@ export async function searchCompatibleComponents(
 export async function getCompatibleMotherboards(
     sessionId: string
 ): Promise<ComponentRecord[]> {
-    const session = await sessionBuildRepository.findSession(sessionId);
-
-    if (!session) {
-        throw new NotFoundError('Session not found');
-    }
-
-    const build = session.builds.at(-1);
-    if (!build) {
-        throw new NotFoundError('No build found in session');
-    }
-
-    const cpuComponent = build.components.find(c => c.type === 'CPU');
-    const ramComponent = build.components.find(c => c.type === 'RAM');
-
-    if (!cpuComponent && !ramComponent) {
-        throw new BadRequestError('No CPU or RAM found in build to determine compatibility');
-    }
-
-    const fullCPU = cpuComponent
-        ? await componentRepository.findOneByModelName(cpuComponent.modelName)
-        : null;
-    const fullRAM = ramComponent
-        ? await componentRepository.findOneByModelName(ramComponent.modelName)
-        : null;
-
-    let motherboards = await componentRepository.findByQuery({ type: 'Motherboard' });
-
-    const cpuSocket = getComponentSocket(fullCPU);
-    if (cpuSocket) {
-        motherboards = motherboards.filter(mb => getComponentSocket(mb) === cpuSocket);
-    }
-
-    const ramType = getComponentMemoryType(fullRAM);
-    if (ramType) {
-        motherboards = motherboards.filter(mb => getComponentMemoryType(mb) === ramType);
-    }
-
-    return motherboards;
+    return searchCompatibleComponents('Motherboard', sessionId);
 }
 
 export async function searchComponentsWithoutCompatibility(

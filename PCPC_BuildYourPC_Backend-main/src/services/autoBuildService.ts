@@ -1,8 +1,10 @@
 import { v4 as uuidv4 } from 'uuid';
-import { AICompatibilityChecker } from '../domain/compatibility/AICompatibilityChecker';
+import { checkBuild } from '../domain/compatibility/engine';
+import { BuildCompatibilityReport } from '../domain/compatibility/results';
 import { ComponentRecord } from '../domain/compatibility/componentRecord';
 import {
     ApplicationError,
+    CompatibilityIssuesError,
     ServiceUnavailableError,
 } from '../errors/applicationErrors';
 import { OpenAIConfigurationError } from '../integrations/openai/openaiClient';
@@ -13,10 +15,14 @@ import {
 import * as componentRepository from '../repositories/componentRepository';
 import * as sessionBuildRepository from '../repositories/sessionBuildRepository';
 
-class CompatibilityIssuesError extends ApplicationError {
-    constructor(issues: string[]) {
-        super('Compatibility issues found', 400, { issues });
-    }
+// Automatic builds follow the owner-approved blocking policy: the build is
+// refused when any rule reports incompatible OR a blocking unknown (missing
+// critical specs must not pass silently into an automatic build).
+function hasBlockingCompatibilityFailure(report: BuildCompatibilityReport): boolean {
+    return report.results.some(
+        result => result.status === 'incompatible'
+            || (result.status === 'unknown' && result.blocking)
+    );
 }
 
 export interface AutomaticBuildInput {
@@ -74,11 +80,9 @@ export async function generateAutomaticBuild(
             if (component) components.push(component);
         }
 
-        const checker = new AICompatibilityChecker(components);
-        const compatibilityIssues = checker.validate();
-
-        if (compatibilityIssues.length > 0) {
-            throw new CompatibilityIssuesError(compatibilityIssues);
+        const report = checkBuild(components);
+        if (hasBlockingCompatibilityFailure(report)) {
+            throw new CompatibilityIssuesError(report);
         }
 
         const totalPrice = components.reduce((sum, comp) => sum + (comp.price || 0), 0);

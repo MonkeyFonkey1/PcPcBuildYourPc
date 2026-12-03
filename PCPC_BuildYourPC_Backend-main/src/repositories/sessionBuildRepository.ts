@@ -43,11 +43,11 @@ export async function findSession(sessionId: string): Promise<SessionRecord | nu
 // removals retain the original Mongoose save/version behaviour.
 async function mutateAndSave(
     session: ISessionBuild,
-    mutate: (builds: BuildRecord[]) => void
+    mutate: (builds: BuildRecord[]) => void | Promise<void>
 ): Promise<SessionRecord> {
     const before = toRecord(session).builds;
     const builds = toRecord(session).builds;
-    mutate(builds);
+    await mutate(builds);
     const samePrefix = builds.length >= before.length && before.every((build, index) =>
         build.buildId === builds[index].buildId
     );
@@ -84,7 +84,7 @@ async function mutateAndSave(
 // builds, saves and returns the persisted record.
 export async function upsertAndSaveBuilds(
     sessionId: string,
-    mutate: (builds: BuildRecord[]) => void
+    mutate: (builds: BuildRecord[]) => void | Promise<void>
 ): Promise<SessionRecord> {
     const session = await SessionBuildModel.findOneAndUpdate(
         { sessionId },
@@ -99,7 +99,7 @@ export async function upsertAndSaveBuilds(
 // not exist and callers decide the not-found outcome.
 export async function updateBuildsIfFound(
     sessionId: string,
-    mutate: (builds: BuildRecord[]) => void
+    mutate: (builds: BuildRecord[]) => void | Promise<void>
 ): Promise<SessionRecord | null> {
     const session = await SessionBuildModel.findOne({ sessionId });
     if (!session) return null;

@@ -17,6 +17,7 @@ These decisions record the owner's direction as of 2026-11-26. They describe the
 | D11 | Make automatic selection replaceable | A small optimizer interface accepts normalized data/requirements and returns candidate builds. The backend validates candidates. No genetic algorithm or Python bridge is required now. |
 | D12 | Frontend visual redesign comes near the end | Earlier chapters can change API wiring and essential functional/error states while preserving the general appearance. |
 | D13 | Expand from a small maintainable catalogue | Prove complete workflows before pursuing all retailers or all hardware. Unresolved critical specifications exclude products from automatic selection. |
+| D14 | Unknown critical specs block automatic selection but only warn in manual builds | Owner-approved during Chapter 6: when the compatibility engine cannot confirm a critical rule (missing socket, wattage, slots, connectors, and so on), the result is `unknown` with `blocking: true`. Automatic build acceptance refuses such builds; manual validation surfaces them as warnings and never fails the save on unknowns. Incompatible results fail both paths. Missing prices are not a compatibility concern. |
 
 ## Open implementation decisions
 
