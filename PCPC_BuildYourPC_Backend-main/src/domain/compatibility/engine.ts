@@ -7,6 +7,7 @@ import { checkCaseFit } from './rules/caseFit';
 import { checkStorage } from './rules/storage';
 import { checkPsu } from './rules/psu';
 import { checkCooler } from './rules/cooler';
+import { checkPhysicalFit } from './rules/physicalFit';
 
 // Unified compatibility engine facade (Chapter 6). One engine serves manual
 // builds, automatic selection and replacement; the legacy
@@ -22,6 +23,7 @@ const BUILD_RULES: BuildRule[] = [
     checkStorage,
     checkPsu,
     checkCooler,
+    checkPhysicalFit,
 ];
 
 export function checkBuild(components: ComponentRecord[]): BuildCompatibilityReport {

@@ -45,14 +45,15 @@ export const getAllComponents = async (req: Request, res: Response): Promise<voi
 export const searchComponents = async (req: Request, res: Response): Promise<void> => {
     const type = getSingleQueryValue(req.query.type);
     const sessionId = getSingleQueryValue(req.query.sessionId);
+    const buildId = getSingleQueryValue(req.query.buildId);
 
-    if (!type || !sessionId) {
-        res.status(400).json({ message: 'Missing required query parameters: type or sessionId' });
+    if (!type || !sessionId || !buildId) {
+        res.status(400).json({ message: 'Missing required query parameters: type, sessionId or buildId' });
         return;
     }
 
     try {
-        res.json(await componentsService.searchCompatibleComponents(type, sessionId));
+        res.json(await componentsService.searchCompatibleComponents(type, sessionId, buildId));
     } catch (error) {
         respondToServiceError(res, error, 'Error searching components');
     }
@@ -60,14 +61,15 @@ export const searchComponents = async (req: Request, res: Response): Promise<voi
 
 export const getCompatibleMotherboards = async (req: Request, res: Response): Promise<void> => {
     const sessionId = getSingleQueryValue(req.query.sessionId);
+    const buildId = getSingleQueryValue(req.query.buildId);
 
-    if (!sessionId) {
-        res.status(400).json({ message: 'Missing sessionId' });
+    if (!sessionId || !buildId) {
+        res.status(400).json({ message: 'Missing sessionId or buildId' });
         return;
     }
 
     try {
-        res.status(200).json(await componentsService.getCompatibleMotherboards(sessionId));
+        res.status(200).json(await componentsService.getCompatibleMotherboards(sessionId, buildId));
     } catch (error) {
         respondToServiceError(res, error, 'Error fetching compatible motherboards');
     }

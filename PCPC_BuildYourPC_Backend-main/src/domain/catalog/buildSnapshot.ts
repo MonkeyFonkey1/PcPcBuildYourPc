@@ -1,5 +1,5 @@
 import Joi from 'joi';
-import { LegacyPrice } from './money';
+import { LegacyPrice, parseAmountToBani, sumBani } from './money';
 
 // Saved-build reference and snapshot contract for the new data model.
 //
@@ -39,13 +39,19 @@ const snapshotPriceSchema = Joi.object({
 });
 
 const legacyPriceSchema = Joi.object({
-    amount: Joi.number().required(),
+    amount: Joi.number().min(0).required(),
     currency: Joi.string().valid('unknown').required(),
 });
 
+export function isSnapshotObjectId(value: unknown): value is string {
+    return typeof value === 'string' && /^[a-f\d]{24}$/i.test(value);
+}
+
+const objectIdSchema = Joi.string().hex().length(24);
+
 const componentSnapshotSchema = Joi.object({
-    componentId: Joi.string().required(),
-    offerId: Joi.string(),
+    componentId: objectIdSchema.required(),
+    offerId: Joi.when('price.currency', { is: 'RON', then: objectIdSchema.required(), otherwise: Joi.forbidden() }),
     type: Joi.string().required(),
     brand: Joi.string(),
     modelName: Joi.string().required(),
@@ -63,6 +69,21 @@ export const savedBuildSnapshotSchema = Joi.object({
         Joi.valid(null)
     ).required(),
     savedAt: Joi.date().required(),
+}).custom((snapshot: SavedBuildSnapshot, helpers) => {
+    const { components, partsTotal } = snapshot;
+    if (components.length === 0) return partsTotal === null ? snapshot : helpers.error('any.invalid');
+    if (!partsTotal) return helpers.error('any.invalid');
+
+    const currency = partsTotal.currency;
+    if (components.some(entry => entry.price.currency !== currency)) return helpers.error('any.invalid');
+    try {
+        const toBani = (price: SnapshotPrice | LegacyPrice) =>
+            price.currency === 'RON' ? price.amountBani : parseAmountToBani(price.amount);
+        const expected = sumBani(components.map(entry => toBani(entry.price)));
+        return toBani(partsTotal) === expected ? snapshot : helpers.error('any.invalid');
+    } catch {
+        return helpers.error('any.invalid');
+    }
 }).prefs({ convert: false });
 
 export const savedBuildSnapshotsSchema = Joi.array().items(savedBuildSnapshotSchema);

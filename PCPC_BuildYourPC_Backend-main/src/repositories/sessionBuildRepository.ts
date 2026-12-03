@@ -1,3 +1,5 @@
+import { Error as MongooseError } from 'mongoose';
+import { ApplicationError } from '../errors/applicationErrors';
 import { isDeepStrictEqual } from 'node:util';
 import SessionBuildModel, { ISessionBuild } from '../models/sessionBuild';
 
@@ -8,7 +10,7 @@ import SessionBuildModel, { ISessionBuild } from '../models/sessionBuild';
 export interface BuildComponentRecord {
     type: string;
     modelName: string;
-    price: number;
+    price?: number;
     [key: string]: unknown;
 }
 
@@ -19,6 +21,7 @@ export interface BuildRecord {
     createdAt: Date;
     expiresAt: Date;
     aiGenerated: boolean;
+    status?: 'draft' | 'saved';
     [key: string]: unknown;
 }
 
@@ -55,6 +58,10 @@ async function mutateAndSave(
         for (let index = 0; index < before.length; index++) {
             if (!isDeepStrictEqual(before[index], builds[index])) {
                 const next = builds[index];
+                // Snapshot revisions and their build changes must commit together.
+                if (!isDeepStrictEqual(before[index].snapshots, next.snapshots)) {
+                    session.increment();
+                }
                 if (next._id !== undefined && String(next._id) === String(before[index]._id)) {
                     // Preserve the original field-level save semantics for
                     // edits to existing builds (e.g. replacement changes only
@@ -76,7 +83,14 @@ async function mutateAndSave(
         // Deletion/reordering previously assigned the full builds array.
         session.set('builds', builds);
     }
-    await session.save();
+    try {
+        await session.save();
+    } catch (error) {
+        if (error instanceof MongooseError.VersionError) {
+            throw new ApplicationError('The build changed during this request. Reload it and try again.', 409);
+        }
+        throw error;
+    }
     return toRecord(session);
 }
 
@@ -88,7 +102,7 @@ export async function upsertAndSaveBuilds(
 ): Promise<SessionRecord> {
     const session = await SessionBuildModel.findOneAndUpdate(
         { sessionId },
-        { $setOnInsert: { sessionId, builds: [] } },
+        { $setOnInsert: { sessionId, builds: [], createdAt: new Date() } },
         { new: true, upsert: true }
     );
 
@@ -107,10 +121,30 @@ export async function updateBuildsIfFound(
     return mutateAndSave(session, mutate);
 }
 
-export async function deleteExpiredSessions(now: Date): Promise<number> {
-    // Known expiration-model mismatch, preserved deliberately: expiry lives
-    // inside builds, but this queries a session-level expiresAt that the
-    // schema does not define, so it never matches. Fix belongs to Chapter 7.
-    const result = await SessionBuildModel.deleteMany({ expiresAt: { $lt: now } });
-    return result.deletedCount ?? 0;
+export interface ExpirationCleanupResult {
+    // Sessions removed entirely (left with zero builds after cleanup).
+    sessionsDeleted: number;
+    // Sessions that had at least one expired unsaved draft pulled.
+    sessionsWithExpiredBuilds: number;
+}
+
+// A snapshot is price history. Only drafts with explicit lifecycle status expire.
+const EMPTY_SESSION_GRACE_MS = 24 * 60 * 60 * 1000;
+
+export async function deleteExpiredSessions(now: Date): Promise<ExpirationCleanupResult> {
+    const expiredDraft = { status: 'draft', expiresAt: { $lte: now } };
+    const pull = await SessionBuildModel.updateMany(
+        { builds: { $elemMatch: expiredDraft } },
+        { $pull: { builds: expiredDraft }, $inc: { __v: 1 } },
+    );
+
+    const removeEmpty = await SessionBuildModel.deleteMany({
+        createdAt: { $lte: new Date(now.getTime() - EMPTY_SESSION_GRACE_MS) },
+        builds: { $size: 0 },
+    });
+
+    return {
+        sessionsDeleted: removeEmpty.deletedCount ?? 0,
+        sessionsWithExpiredBuilds: pull.modifiedCount ?? 0,
+    };
 }

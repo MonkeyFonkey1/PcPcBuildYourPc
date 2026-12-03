@@ -65,13 +65,20 @@ const motherboardSpecs = Joi.object({
     formFactor: Joi.string().valid('ATX', 'mATX', 'mITX', 'E-ATX'),
     memoryType: Joi.string(),
     memorySlots: positiveInt,
+    memoryModuleFormat: Joi.string().valid('DIMM', 'SO-DIMM'),
     maxMemoryGb: positiveInt,
     gpuSlots: Joi.array().items(Joi.string()),
     sataPorts: nonNegativeInt,
     nvmeSlots: nonNegativeInt,
+    m2Slots: Joi.array().items(Joi.object({
+        protocols: Joi.array().items(Joi.string().valid('SATA', 'NVMe')).min(1).unique().required(),
+        lengthsMm: Joi.array().items(positiveInt).min(1).unique().required(),
+    })),
 });
 
 const ramSpecs = Joi.object({
+    moduleFormat: Joi.string().valid('DIMM', 'SO-DIMM'),
+    heightMm: positiveInt,
     memoryType: Joi.string().valid('DDR3', 'DDR4', 'DDR5'),
     capacityGb: positiveInt, // Total capacity of the kit.
     moduleCount: positiveInt,
@@ -82,6 +89,8 @@ const ramSpecs = Joi.object({
 
 const gpuSpecs = Joi.object({
     gpuChipset: Joi.string(),
+    heightMm: positiveInt,
+    powerConnectors: Joi.array().items(Joi.string().trim().min(1)),
     vramGb: positiveInt,
     vramType: Joi.string(),
     lengthMm: positiveInt,
@@ -91,6 +100,7 @@ const gpuSpecs = Joi.object({
 const storageSpecs = Joi.object({
     // Protocol vs physical format are separate fields.
     interface: Joi.string(),
+    lengthMm: positiveInt,
     formFactor: Joi.string(),
     capacityGb: positiveInt,
     readSpeedMbS: positiveInt,
@@ -98,6 +108,8 @@ const storageSpecs = Joi.object({
 });
 
 const psuSpecs = Joi.object({
+    formFactor: Joi.string().valid('ATX', 'SFX', 'SFX-L', 'TFX', 'Flex ATX'),
+    connectors: Joi.array().items(Joi.string().trim().min(1)),
     wattage: positiveInt,
     efficiencyCertification: Joi.string(),
     modular: Joi.boolean(),
@@ -107,6 +119,10 @@ const psuSpecs = Joi.object({
 const caseSpecs = Joi.object({
     formFactor: Joi.string().valid('ATX', 'mATX', 'mITX', 'E-ATX'),
     maxGpuLengthMm: positiveInt,
+    maxGpuHeightMm: positiveInt,
+    maxPsuLengthMm: positiveInt,
+    psuFormFactors: Joi.array().items(Joi.string().valid('ATX', 'SFX', 'SFX-L', 'TFX', 'Flex ATX')),
+    driveBayFormFactors: Joi.array().items(Joi.string().valid('2.5-inch', '3.5-inch')),
     maxCpuCoolerHeightMm: positiveInt,
     driveBays: nonNegativeInt,
 });
@@ -114,6 +130,7 @@ const caseSpecs = Joi.object({
 const cpuCoolerSpecs = Joi.object({
     socketSupport: Joi.array().items(Joi.string()),
     coolerHeightMm: positiveInt,
+    maxRamHeightMm: positiveInt,
     tdpCapacityWatts: positiveInt,
 });
 

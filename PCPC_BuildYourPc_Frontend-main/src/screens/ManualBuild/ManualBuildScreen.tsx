@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import apiClient from "../../api/client";
 import styles from "./ManualBuildScreen.module.css";
 import CustomButton from "../../components/CustomButton/CustomButton";
@@ -8,7 +8,7 @@ interface ComponentType {
   _id: string;
   type: string;
   modelName: string;
-  price: number;
+  price?: number;
   specs?: Record<string, string>;
 }
 
@@ -31,19 +31,95 @@ function ManualBuildScreen() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [editingType, setEditingType] = useState<string | null>(null);
+  // The draft being edited is server-owned too: created on the first
+  // selection, then addressed by its buildId everywhere (Chapter 7 stage 2).
+  const [draftBuildId, setDraftBuildId] = useState<string | null>(null);
   const navigate = useNavigate();
+  const saving = useRef(false);
 
-  // The manual flow owns its session: nothing else creates one before this
-  // screen runs, so a missing id is created and persisted here.
-  const [sessionId] = useState(() => {
-    let id = localStorage.getItem("sessionId");
-    if (!id) {
-      id = crypto.randomUUID();
-      localStorage.setItem("sessionId", id);
-    }
-    return id;
-  });
+  // Session identity is server-owned (Chapter 7): the server creates the
+  // session and returns its id; the browser only remembers it.
+  const [sessionId, setSessionId] = useState(() => localStorage.getItem("sessionId"));
   const currentType = currentStep !== null ? SELECTION_ORDER[currentStep] : null;
+
+  useEffect(() => {
+    if (sessionId) return;
+    let cancelled = false;
+    apiClient.post("/api/session-builds")
+      .then((response) => {
+        if (cancelled || !response.data?.sessionId) return;
+        localStorage.setItem("sessionId", response.data.sessionId);
+        setSessionId(response.data.sessionId);
+      })
+      .catch((err) => {
+        console.error("Error creating session:", err);
+        setError("Failed to start a build session. Try again.");
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
+
+  // A session id remembered from an earlier visit can stop existing (the
+  // 24 h expiry cleanup, or a reset database). Recover once with a fresh
+  // server session instead of leaving the screen permanently stuck.
+  const recoverSession = useCallback(async (): Promise<string | null> => {
+    localStorage.removeItem("sessionId");
+    setDraftBuildId(null);
+    const response = await apiClient.post("/api/session-builds");
+    const newSessionId = response.data?.sessionId ?? null;
+    if (newSessionId) {
+      localStorage.setItem("sessionId", newSessionId);
+      setSessionId(newSessionId);
+    }
+    return newSessionId;
+  }, []);
+
+  const isMissingSession = (err: unknown): boolean =>
+    (err as { response?: { status?: number } })?.response?.status === 404;
+
+  // Rejected saves carry the structured compatibility issues (Chapter 6);
+  // showing them beats a generic failure message.
+  const compatibilityIssueText = (err: unknown): string => {
+    const issues = (err as { response?: { data?: { issues?: string[] } } })
+      ?.response?.data?.issues;
+    return Array.isArray(issues) && issues.length > 0 ? issues.join(" ") : "";
+  };
+
+  // Keeps the server-side draft in sync with the selection so the
+  // compatibility search and validation see the actual draft state.
+  const persistDraft = async (components: ComponentType[], intent: "draft" | "save" = "draft") => {
+    if (!sessionId) return null;
+    const save = (activeSessionId: string, buildId?: string) =>
+      apiClient.post(
+        `/api/session-builds/${activeSessionId}/builds`,
+        {
+          buildId,
+          intent,
+          components: components.map(comp => ({
+            type: comp.type,
+            modelName: comp.modelName,
+            price: comp.price,
+          })),
+          aiGenerated: false,
+        }
+      );
+
+    let response;
+    try {
+      response = await save(sessionId, draftBuildId ?? undefined);
+    } catch (err) {
+      if (!isMissingSession(err)) throw err;
+      const newSessionId = await recoverSession();
+      if (!newSessionId) throw err;
+      // The fresh session has no drafts, so the edit reference is dropped.
+      response = await save(newSessionId, undefined);
+    }
+    if (response.data?.buildId) {
+      setDraftBuildId(response.data.buildId);
+    }
+    return response.data;
+  };
 
   const fetchCompatibleComponents = useCallback(async () => {
     if (!sessionId || !currentType) return;
@@ -52,26 +128,38 @@ function ManualBuildScreen() {
       setLoading(true);
       setError("");
 
-      let endpoint = "";
-      if (currentType === "Motherboard") {
-        endpoint = `/api/components/compatible-motherboards?sessionId=${sessionId}`;
-      } else if (currentType === "CPU" || currentType === "RAM") {
-        endpoint = `/api/components/search-without-compatibility?type=${currentType}`;
-      } else {
-        endpoint = `/api/components/search?type=${currentType}&sessionId=${sessionId}`;
+      const params = new URLSearchParams({ type: currentType });
+      const endpoint = draftBuildId ? "/api/components/search" : "/api/components/search-without-compatibility";
+      if (draftBuildId) {
+        params.set("sessionId", sessionId);
+        params.set("buildId", draftBuildId);
       }
 
-      const response = await apiClient.get(endpoint);
+      const response = await apiClient.get(`${endpoint}?${params}`);
       setAvailableComponents(response.data);
     } catch (err) {
+      if (isMissingSession(err) && sessionId) {
+        const newSessionId = await recoverSession();
+        if (newSessionId) {
+          // A fresh session has no draft, so the unfiltered listing is the
+          // honest state for this step.
+          const retry = await apiClient.get(
+            `/api/components/search-without-compatibility?type=${encodeURIComponent(currentType)}`
+          );
+          setAvailableComponents(retry.data);
+          return;
+        }
+      }
       console.error("Error fetching compatible components:", err);
       setError("Failed to load components. Try again.");
     } finally {
       setLoading(false);
     }
-  }, [sessionId, currentType]);
+  }, [sessionId, currentType, draftBuildId, recoverSession]);
 
-  const handleComponentSelect = (component: ComponentType) => {
+  const handleComponentSelect = async (component: ComponentType) => {
+    if (!sessionId || saving.current) return;
+    saving.current = true;
     let updatedComponents = [...selectedComponents];
 
     // If editing, replace the component
@@ -79,44 +167,58 @@ function ManualBuildScreen() {
       updatedComponents = updatedComponents.map((comp) =>
         comp.type === editingType ? component : comp
       );
-      setSelectedComponents(updatedComponents);
-      setEditingType(null);
-      setCurrentStep(null); // Show results
-      return;
+    } else {
+      // Add new component normally
+      updatedComponents.push(component);
     }
 
-    // Add new component normally
-    updatedComponents.push(component);
+    // The draft is persisted before the next step loads so its search sees
+    // the actual draft state.
+    try {
+      const saved = await persistDraft(updatedComponents);
+      if (saved?.unavailableComponents?.length) {
+        alert(`⚠️ Not found in the catalogue (excluded from the total): ${saved.unavailableComponents.join(", ")}`);
+      }
+    } catch (err) {
+      console.error("Error saving draft:", err);
+      const issues = compatibilityIssueText(err);
+      setError(issues
+        ? `The draft was not saved — compatibility issues: ${issues}`
+        : "Failed to save the draft.");
+      return;
+    } finally {
+      saving.current = false;
+    }
+
     setSelectedComponents(updatedComponents);
-    setCurrentStep(prev => (prev !== null ? prev + 1 : null));
+    if (editingType) {
+      setEditingType(null);
+      setCurrentStep(null); // Show results
+    } else {
+      setCurrentStep(prev => (prev !== null ? prev + 1 : null));
+    }
   };
 
   const handleSaveBuild = async () => {
     if (!sessionId) return;
 
-    const build = {
-      buildId: `manual_${Date.now()}`,
-      components: selectedComponents.map(comp => ({
-        type: comp.type,
-        modelName: comp.modelName,
-        price: comp.price,
-      })),
-      totalPrice: selectedComponents.reduce((sum, comp) => sum + comp.price, 0),
-      createdAt: new Date(),
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      aiGenerated: false,
-    };
-
+    if (saving.current) return;
+    saving.current = true;
     try {
-      await apiClient.post(
-        `/api/session-builds/${sessionId}/builds`,
-        build
-      );
-      alert("✅ Build saved successfully!");
+      const saved = await persistDraft(selectedComponents, "save");
+      const notices = [
+        ...(saved?.warnings ?? []),
+      ];
+      alert(`✅ Build saved successfully!${notices.length ? `\n\n${notices.join("\n")}` : ""}`);
       navigate("/");
     } catch (err) {
       console.error("Error saving build:", err);
-      setError("Failed to save the build.");
+      const issues = compatibilityIssueText(err);
+      setError(issues
+        ? `The build was not saved — compatibility issues: ${issues}`
+        : "Failed to save the build.");
+    } finally {
+      saving.current = false;
     }
   };
 
@@ -137,12 +239,14 @@ function ManualBuildScreen() {
           <h2>Select {currentType}</h2>
           {loading ? (
             <p>Loading {currentType}s...</p>
+          ) : availableComponents.length === 0 ? (
+            <p>No {currentType} options are available for this build.</p>
           ) : (
             <ul className={styles.componentList}>
               {availableComponents.map(comp => (
                 <li key={comp._id} className={styles.componentItem}>
                   <div>
-                    <strong>{comp.modelName}</strong> - ${comp.price.toFixed(2)}
+                    <strong>{comp.modelName}</strong> - {comp.price === undefined ? "Price unavailable" : comp.price.toFixed(2)}
                     {comp.specs && (
                       <div className={styles.specs}>
                         {Object.entries(comp.specs)
@@ -168,7 +272,7 @@ function ManualBuildScreen() {
             {selectedComponents.map((comp) => (
               <li key={comp._id} className={styles.summaryItem}>
                 <div>
-                  <strong>{comp.type}:</strong> {comp.modelName} - ${comp.price.toFixed(2)}
+                  <strong>{comp.type}:</strong> {comp.modelName} - {comp.price === undefined ? "Price unavailable" : comp.price.toFixed(2)}
                 </div>
                 <CustomButton
                   text="Edit"
@@ -186,10 +290,10 @@ function ManualBuildScreen() {
           </div>
         </>
       ) : (
-        <p className={styles.error}>Something went wrong. Please refresh the page.</p>
+        <p className={styles.error}>Select a component to continue.</p>
       )}
 
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
     </div>
   );
 }

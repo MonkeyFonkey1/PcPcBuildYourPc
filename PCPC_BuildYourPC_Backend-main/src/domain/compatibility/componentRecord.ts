@@ -1,4 +1,4 @@
-import { SpecCorrectionRecord } from '../catalog/merge';
+import { SpecCorrectionRecord, SpecSourceRecord } from '../catalog/merge';
 
 // Plain application record for a hardware component, used by domain rules,
 // services and repositories. Free of Mongoose/Express dependencies; extra
@@ -21,6 +21,7 @@ export interface ComponentRecord {
         reviewStatus: string;
         collectedAt?: Date;
         corrections?: SpecCorrectionRecord[];
+        specSources?: SpecSourceRecord[];
     };
     lifecycle?: { status: string; archivedAt?: Date; archivedReason?: string };
     [key: string]: unknown;

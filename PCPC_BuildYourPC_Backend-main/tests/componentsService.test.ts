@@ -47,11 +47,27 @@ afterEach(() => {
 });
 
 describe('searchCompatibleComponents', () => {
+    it('requires a buildId to scope the search to a draft', async () => {
+        patch(sessionBuildRepository as any, 'findSession', async () => ({
+            sessionId: 'session-123',
+            builds: [],
+        }));
+
+        await assert.rejects(
+            () => searchCompatibleComponents('RAM', 'session-123', ''),
+            (error: any) => {
+                assert.equal(error.statusCode, 400);
+                assert.match(error.message, /buildId is required/);
+                return true;
+            }
+        );
+    });
+
     it('throws not-found when the session does not exist', async () => {
         patch(sessionBuildRepository as any, 'findSession', async () => null);
 
         await assert.rejects(
-            () => searchCompatibleComponents('RAM', 'missing-session'),
+            () => searchCompatibleComponents('RAM', 'missing-session', 'build-1'),
             (error: any) => {
                 assert.ok(error instanceof NotFoundError);
                 assert.equal(error.statusCode, 404);
@@ -61,17 +77,17 @@ describe('searchCompatibleComponents', () => {
         );
     });
 
-    it('throws not-found when the session has no builds', async () => {
+    it('throws not-found when the requested draft does not exist', async () => {
         patch(sessionBuildRepository as any, 'findSession', async () => ({
             sessionId: 'session-123',
             builds: [],
         }));
 
         await assert.rejects(
-            () => searchCompatibleComponents('RAM', 'session-123'),
+            () => searchCompatibleComponents('RAM', 'session-123', 'missing-build'),
             (error: any) => {
                 assert.equal(error.statusCode, 404);
-                assert.equal(error.message, 'No build found in session');
+                assert.equal(error.message, 'Build not found');
                 return true;
             }
         );
@@ -108,7 +124,7 @@ describe('searchCompatibleComponents', () => {
             return [];
         });
 
-        const result = await searchCompatibleComponents('RAM', 'session-123');
+        const result = await searchCompatibleComponents('RAM', 'session-123', 'build-1');
 
         assert.equal(findFreshCalls, 1);
         assert.equal(findByQueryCalled, false);
@@ -151,17 +167,17 @@ describe('searchCompatibleComponents', () => {
             cacheCreate = { queryType, queryParams };
         });
 
-        const result = await searchCompatibleComponents('RAM', 'session-123');
+        const result = await searchCompatibleComponents('RAM', 'session-123', 'build-1');
 
         assert.deepEqual(result.map(c => c.modelName), ['Compatible RAM']);
         assert.ok(cacheCreate);
         assert.equal((cacheCreate as any).queryType, 'compatibility_search');
         assert.ok((cacheCreate as any).queryParams);
     });
-    it('filters PSU candidates with the CPU and GPU from the latest build', async () => {
+    it('filters PSU candidates with the CPU and GPU from the requested draft', async () => {
         patch(sessionBuildRepository, 'findSession', async () => ({
             sessionId: 'session-123',
-            builds: [{ components: [
+            builds: [{ buildId: 'build-1', components: [
                 { type: 'CPU', modelName: 'CPU', price: 100, specs: { tdpWatts: 125 } },
                 { type: 'GPU', modelName: 'GPU', price: 200, specs: { tdpWatts: 300 } },
             ] }],
@@ -174,13 +190,13 @@ describe('searchCompatibleComponents', () => {
             { ...adequate, modelName: '450 W', specs: { wattage: 450 } },
         ]);
 
-        assert.deepEqual(await searchCompatibleComponents('PSU', 'session-123'), [adequate]);
+        assert.deepEqual(await searchCompatibleComponents('PSU', 'session-123', 'build-1'), [adequate]);
     });
 
     it('filters the motherboard endpoint through the engine, including RAM slots', async () => {
         patch(sessionBuildRepository, 'findSession', async () => ({
             sessionId: 'session-123',
-            builds: [{ components: [
+            builds: [{ buildId: 'build-1', components: [
                 { type: 'RAM', modelName: 'Kit', price: 100, specs: { memoryType: 'DDR5', moduleCount: 4 } },
             ] }],
         }));
@@ -192,7 +208,47 @@ describe('searchCompatibleComponents', () => {
             { ...motherboard, modelName: 'Two slots', specs: { ...motherboard.specs, memorySlots: 2 } },
         ]);
 
-        assert.deepEqual(await getCompatibleMotherboards('session-123'), [fits]);
+        assert.deepEqual(await getCompatibleMotherboards('session-123', 'build-1'), [fits]);
+    });
+
+    it('does not return results cached for a different draft state', async () => {
+        const draftA = {
+            buildId: 'build-1',
+            components: [{
+                type: 'Motherboard',
+                modelName: 'Four Slots Board',
+                price: 500,
+                specs: { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5', memorySlots: 4 },
+            }],
+        };
+        const draftB = {
+            buildId: 'build-2',
+            components: [{
+                type: 'Motherboard',
+                modelName: 'Two Slots Board',
+                price: 500,
+                specs: { socket: 'AM5', formFactor: 'ATX', memoryType: 'DDR5', memorySlots: 2 },
+            }],
+        };
+        patch(sessionBuildRepository, 'findSession', async () => ({
+            sessionId: 'session-123',
+            builds: [draftA, draftB],
+        }));
+        patch(cachedQueryRepository, 'findFresh', async () => null);
+        patch(cachedQueryRepository, 'create', async () => undefined);
+        patch(componentRepository, 'findByQuery', async () => []);
+
+        const seenKeys: unknown[] = [];
+        patch(cachedQueryRepository, 'findFresh', async (_type: string, key: unknown) => {
+            seenKeys.push(key);
+            return null;
+        });
+
+        await searchCompatibleComponents('RAM', 'session-123', 'build-1');
+        await searchCompatibleComponents('RAM', 'session-123', 'build-2');
+
+        assert.equal(seenKeys.length, 2);
+        assert.notDeepEqual(seenKeys[0], seenKeys[1]);
     });
 
 });

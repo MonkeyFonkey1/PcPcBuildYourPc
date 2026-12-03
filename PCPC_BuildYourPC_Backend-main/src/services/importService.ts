@@ -351,6 +351,7 @@ export async function publishCandidate(candidateId: string): Promise<PublishResu
                 collectedAt: candidate.collectedAt,
             });
 
+            const sourceFor = (field: string) => ({ field, importCandidateId: candidateId });
             if (componentId) {
                 const existing = await componentRepository.findById(componentId);
                 if (!existing) {
@@ -364,6 +365,15 @@ export async function publishCandidate(candidateId: string): Promise<PublishResu
                 // imported facts and stages conflicts for review.
                 const merge = mergeSpecs(existing, componentPayload.specs);
                 conflicts = merge.conflicts;
+                const changedFields = Object.keys(merge.specs).filter(field =>
+                    !Object.is(merge.specs[field], existing.specs[field])
+                );
+                const changed = new Set(changedFields);
+                const existingSources = existing.provenance?.specSources ?? [];
+                const specSources = [
+                    ...existingSources.filter(source => !changed.has(source.field)),
+                    ...changedFields.map(sourceFor),
+                ];
 
                 // Transition adapter: sourced components carry no legacy
                 // price; the current RON offer price is mirrored into the
@@ -378,7 +388,10 @@ export async function publishCandidate(candidateId: string): Promise<PublishResu
                     specs: merge.specs,
                     mpn: componentPayload.mpn ?? existing.mpn,
                     gtin: componentPayload.gtin ?? existing.gtin,
-                    provenance: existing.provenance ?? provenance,
+                    provenance: {
+                        ...(existing.provenance ?? provenance),
+                        ...(specSources.length > 0 ? { specSources } : {}),
+                    },
                     ...(legacyPriceMirror !== undefined ? { price: legacyPriceMirror } : {}),
                 });
                 result.outcome = conflicts.length > 0 ? 'merged-with-conflicts' : 'merged-into-existing';
@@ -393,7 +406,7 @@ export async function publishCandidate(candidateId: string): Promise<PublishResu
                     mpn: componentPayload.mpn,
                     gtin: componentPayload.gtin,
                     specs: componentPayload.specs,
-                    provenance,
+                    provenance: { ...provenance, specSources: Object.keys(componentPayload.specs).map(sourceFor) },
                     ...(offerPayload ? { price: offerPayload.priceBani / 100 } : {}),
                 });
                 componentId = String((created as { _id?: unknown })._id);
@@ -423,6 +436,7 @@ export async function publishCandidate(candidateId: string): Promise<PublishResu
             // approved for the operator's correction decision and is NOT
             // marked published.
             candidate.unresolvedConflicts = conflicts as never;
+            candidate.publishedRefs = { componentId, offerId };
             await candidate.save();
             result.conflicts = conflicts;
             result.componentId = componentId;
@@ -496,7 +510,16 @@ export async function resolveConflict(
         ];
         await componentRepository.updateById(componentId, {
             specs: { ...existing.specs, [field]: conflict.importedValue },
-            provenance: { ...(existing.provenance ?? {}), corrections } as never,
+            provenance: {
+                ...(existing.provenance ?? {
+                    sourceType: 'manual', reviewStatus: 'unverified',
+                }),
+                corrections,
+                specSources: [
+                    ...(existing.provenance?.specSources ?? []).filter(source => source.field !== field),
+                    { field, importCandidateId: candidateId },
+                ],
+            } as never,
         });
         await cachedQueryRepository.invalidateByTypes(['component_search', 'compatibility_search']);
     }

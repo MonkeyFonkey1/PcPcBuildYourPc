@@ -215,6 +215,7 @@ describe('component data model', () => {
         const validSnapshot = [{
             components: [{
                 componentId: new mongoose.Types.ObjectId().toString(),
+                offerId: new mongoose.Types.ObjectId().toString(),
                 type: 'CPU',
                 modelName: 'Ryzen 5 5600',
                 price: { amountBani: 70000, currency: 'RON' },
@@ -255,7 +256,7 @@ describe('component data model', () => {
 
     it('rejects coercible snapshot prices and dates at the persistence boundary', () => {
         const snapshot = {
-            components: [{ componentId: 'component-1', type: 'RAM', modelName: 'Test',
+            components: [{ componentId: '64b0000000000000000000a1', offerId: '64b0000000000000000000b1', type: 'RAM', modelName: 'Test',
                 price: { amountBani: 100, currency: 'RON' } }],
             partsTotal: { amountBani: 100, currency: 'RON' },
             savedAt: new Date('2026-11-27'),
@@ -268,6 +269,9 @@ describe('component data model', () => {
         });
         assert.equal(session(snapshot).validateSync(), undefined);
         const invalidSnapshots = [
+            { ...snapshot, components: [{ ...snapshot.components[0], componentId: 'invalid' }] },
+            { ...snapshot, components: [{ ...snapshot.components[0], offerId: 'invalid' }] },
+            { ...snapshot, partsTotal: { amountBani: 999, currency: 'RON' } },
             { ...snapshot, partsTotal: { amountBani: '100', currency: 'RON' } },
             { ...snapshot, components: [{ ...snapshot.components[0],
                 price: { amountBani: '100', currency: 'RON' } }] },

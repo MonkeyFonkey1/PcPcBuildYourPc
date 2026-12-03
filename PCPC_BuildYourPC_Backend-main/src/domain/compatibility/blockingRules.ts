@@ -5,6 +5,13 @@
 // compatibility concern and never appear here.
 
 export const BLOCKING_RULES: Record<string, boolean> = {
+    'ram-module-format': true,
+    'cooler-ram-clearance': true,
+    'gpu-case-height': true,
+    'psu-case-form-factor': true,
+    'psu-case-length': true,
+    'storage-m2-fit': true,
+    'storage-case-bays': true,
     'cpu-socket': true,
     'cpu-bios': true,
     'ram-memory-type': true,

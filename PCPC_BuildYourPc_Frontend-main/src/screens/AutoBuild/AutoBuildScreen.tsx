@@ -8,7 +8,7 @@ interface ComponentType {
     _id: string;
     type: string;
     modelName: string;
-    price: number;
+    price?: number;
 }
 
 interface BuildType {
@@ -74,13 +74,15 @@ function AutoBuildScreen() {
             const sessionId = localStorage.getItem("sessionId");
             let response;
 
+            // Draft-scoped search (Chapter 7 stage 2): the generated build's
+            // id drives the compatibility filtering.
             if (componentType === "Motherboard") {
                 response = await apiClient.get(
-                    `/api/components/compatible-motherboards?sessionId=${sessionId}`
+                    `/api/components/compatible-motherboards?sessionId=${sessionId}&buildId=${build?.buildId ?? ""}`
                 );
             } else {
                 response = await apiClient.get(
-                    `/api/components/search?type=${componentType}&sessionId=${sessionId}`
+                    `/api/components/search?type=${componentType}&sessionId=${sessionId}&buildId=${build?.buildId ?? ""}`
                 );
             }
 
@@ -160,14 +162,14 @@ function AutoBuildScreen() {
         {build.components.map((comp, index) => (
           <li key={index} className={styles.buildItem}>
             <span>
-              <strong>{comp.type}:</strong> {comp.modelName} - ${comp.price.toFixed(2)}
+              <strong>{comp.type}:</strong> {comp.modelName} - {comp.price === undefined ? "Price unavailable" : comp.price.toFixed(2)}
             </span>
             <CustomButton text="Edit" onClick={() => fetchAvailableComponents(comp.type)} />
           </li>
         ))}
       </ul>
       <p className={styles.totalPrice}>
-        <strong>Total Price:</strong> ${build.totalPrice.toFixed(2)}
+        <strong>Total Price:</strong> {build.totalPrice.toFixed(2)}
       </p>
     </div>
   </div>
@@ -180,7 +182,7 @@ function AutoBuildScreen() {
       <ul className={styles.componentList}>
         {availableComponents.map((comp) => (
           <li key={comp._id} className={styles.componentItem}>
-            <span><strong>{comp.modelName}</strong> - ${comp.price.toFixed(2)}</span>
+            <span><strong>{comp.modelName}</strong> - {comp.price === undefined ? "Price unavailable" : comp.price.toFixed(2)}</span>
             <CustomButton text="Select" onClick={() => handleReplaceComponent(comp._id)} />
           </li>
         ))}

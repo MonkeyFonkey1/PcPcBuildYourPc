@@ -35,7 +35,7 @@ function createResponseRecorder() {
 }
 
 describe('searchComponents', () => {
-    it('sends exactly one 404 response when the session has no builds', async () => {
+    it('sends exactly one 404 response when the requested draft does not exist', async () => {
         (sessionBuildRepository as any).findSession = async () => ({
             sessionId: 'session-123',
             builds: [],
@@ -43,23 +43,23 @@ describe('searchComponents', () => {
         const { response, statusCodes, responseBodies } = createResponseRecorder();
 
         await searchComponents(
-            { query: { type: 'CPU', sessionId: 'session-123' } } as any,
+            { query: { type: 'CPU', sessionId: 'session-123', buildId: 'missing-build' } } as any,
             response as any
         );
 
         assert.deepEqual(statusCodes, [404]);
         assert.equal(responseBodies.length, 1);
-        assert.deepEqual(responseBodies[0], { message: 'No build found in session' });
+        assert.deepEqual(responseBodies[0], { message: 'Build not found' });
     });
 
-    it('rejects requests missing type or sessionId', async () => {
+    it('rejects requests missing type, sessionId or buildId', async () => {
         const { response, statusCodes, responseBodies } = createResponseRecorder();
 
         await searchComponents({ query: { type: 'CPU' } } as any, response as any);
 
         assert.deepEqual(statusCodes, [400]);
         assert.deepEqual(responseBodies[0], {
-            message: 'Missing required query parameters: type or sessionId',
+            message: 'Missing required query parameters: type, sessionId or buildId',
         });
     });
 });

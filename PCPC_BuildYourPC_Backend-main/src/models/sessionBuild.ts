@@ -5,7 +5,7 @@ import { savedBuildSnapshotsSchema } from '../domain/catalog/buildSnapshot';
 interface IComponent {
     type: string;
     modelName: string;
-    price: number;
+    price?: number;
 }
 
 
@@ -16,6 +16,7 @@ interface IBuild {
     createdAt: Date;
     expiresAt: Date;
     aiGenerated: boolean;
+    status?: 'draft' | 'saved';
     // Chapter 4 snapshot contract (domain/catalog/buildSnapshot.ts). Optional
     // and absent on all existing records; Chapter 7 implements the workflow
     // that writes it. Historical totals are never recalculated silently.
@@ -35,13 +36,15 @@ const BuildSchema: Schema = new Schema({
         {
             type: { type: String, required: true },
             modelName: { type: String, required: true },
-            price: { type: Number, required: true },
+            price: Number,
+            offerId: String,
         },
     ],
     totalPrice: { type: Number, required: true },
     createdAt: { type: Date, default: Date.now },
     expiresAt: { type: Date, required: true },
     aiGenerated: { type: Boolean, default: false },
+    status: { type: String, enum: ['draft', 'saved'] },
     // Stored per the declared SavedBuildSnapshot structure (Chapter 7 writes
     // it); invalid shapes are rejected instead of persisted blindly.
     snapshots: {
@@ -62,6 +65,7 @@ const SessionBuildSchema: Schema = new Schema(
     {
         sessionId: { type: String, required: true, unique: true },
         builds: [BuildSchema],
+        createdAt: Date,
     },
     { collection: 'session_builds' } 
 );

@@ -61,6 +61,8 @@ function fullMotherboard(): ComponentRecord {
             biosSupportedCpuModels: ['Ryzen 7 9700X'],
             formFactor: 'ATX',
             memoryType: 'DDR5',
+            memoryModuleFormat: 'DIMM',
+            m2Slots: [{ protocols: ['NVMe'], lengthsMm: [80] }],
             memorySlots: 4,
             maxMemoryGb: 192,
             sataPorts: 4,
@@ -73,12 +75,12 @@ function fullBuild(): ComponentRecord[] {
     return [
         { ...cpu('Ryzen 7 9700X', 'AM5'), specs: { socket: 'AM5', tdpWatts: 105 } },
         fullMotherboard(),
-        ram('Kit A', { memoryType: 'DDR5', capacityGb: 16, moduleCount: 2 }),
-        gpu('Radeon RX 9070 XT', { lengthMm: 320, tdpWatts: 304 }),
-        psu('PSU 850W', { wattage: 850 }),
-        pcCase('Tower A', { formFactor: 'ATX', maxGpuLengthMm: 400, maxCpuCoolerHeightMm: 170 }),
-        cooler('Tower Cooler', { socketSupport: ['AM5', 'LGA1851'], coolerHeightMm: 158 }),
-        storage('SSD A', 'NVMe'),
+        ram('Kit A', { memoryType: 'DDR5', capacityGb: 16, moduleCount: 2, moduleFormat: 'DIMM', heightMm: 32 }),
+        gpu('Radeon RX 9070 XT', { lengthMm: 320, tdpWatts: 304, heightMm: 140, powerConnectors: ['8-pin'] }),
+        psu('PSU 850W', { wattage: 850, lengthMm: 160, formFactor: 'ATX', connectors: ['8-pin'] }),
+        pcCase('Tower A', { formFactor: 'ATX', maxGpuLengthMm: 400, maxGpuHeightMm: 160, maxCpuCoolerHeightMm: 170, maxPsuLengthMm: 200, psuFormFactors: ['ATX'] }),
+        cooler('Tower Cooler', { socketSupport: ['AM5', 'LGA1851'], coolerHeightMm: 158, maxRamHeightMm: 40 }),
+        { ...storage('SSD A', 'NVMe'), specs: { interface: 'NVMe', lengthMm: 80 } },
     ];
 }
 
@@ -162,16 +164,16 @@ describe('compatibility engine', () => {
                     socket: 'AM5',
                     biosSupportedCpuModels: ['Ryzen 7 9700X'],
                     formFactor: 'ATX',
-                    memoryType: 'DDR5',
+                    memoryType: 'DDR5', memoryModuleFormat: 'DIMM',
                     memorySlots: 4,
                     maxMemoryGb: 128,
-                    nvmeSlots: 2,
+                    nvmeSlots: 2, m2Slots: [{ protocols: ['NVMe'], lengthsMm: [80] }],
                     sataPorts: 4,
                 },
             },
-            ram('Kit A', { memoryType: 'DDR5', capacityGb: 16, moduleCount: 2 }),
+            ram('Kit A', { memoryType: 'DDR5', capacityGb: 16, moduleCount: 2, moduleFormat: 'DIMM' }),
             pcCase('Tower A', { formFactor: 'ATX', maxGpuLengthMm: 330 }),
-            storage('SSD A', 'NVMe'),
+            { ...storage('SSD A', 'NVMe'), specs: { interface: 'NVMe', lengthMm: 80 } },
         ]);
 
         assert.equal(report.overall, 'compatible');
@@ -179,7 +181,7 @@ describe('compatibility engine', () => {
         assert.ok(resultFor(report, 'ram-capacity').every(r => r.status === 'compatible'));
         assert.ok(resultFor(report, 'ram-module-count').every(r => r.status === 'compatible'));
         assert.ok(resultFor(report, 'case-form-factor').every(r => r.status === 'compatible'));
-        assert.ok(resultFor(report, 'storage-ports').every(r => r.status === 'compatible'));
+        assert.ok(resultFor(report, 'storage-m2-fit').every(r => r.status === 'compatible'));
     });
 });
 
@@ -377,7 +379,7 @@ describe('compatibility engine storage rule', () => {
             storage('NVMe A', 'NVMe'),
         ]);
 
-        assert.equal(report.overall, 'compatible');
+        assert.equal(resultFor(report, 'storage-m2-fit')[0].status, 'unknown');
         assert.ok(resultFor(report, 'storage-ports').every(r => r.status === 'compatible'));
     });
 
@@ -523,10 +525,11 @@ describe('compatibility engine PSU rule', () => {
         assert.match(connectors[0].explanation, /12vh?pwr/i);
     });
 
-    it('skips the connector check when connector data is absent (documented gap)', () => {
+    it('reports a blocking unknown when both connector inventories are absent', () => {
         const report = checkBuild([poweredCpu(), poweredGpu(), psu('PSU 850W', { wattage: 850 })]);
 
-        assert.deepEqual(resultFor(report, 'psu-connectors'), []);
+        assert.equal(resultFor(report, 'psu-connectors')[0].status, 'unknown');
+        assert.equal(resultFor(report, 'psu-connectors')[0].blocking, true);
         assert.ok(resultFor(report, 'psu-wattage').every(r => r.status === 'compatible'));
     });
 
@@ -619,7 +622,13 @@ describe('compatibility engine full build', () => {
             'ram-module-count',
             'case-form-factor',
             'gpu-case-length',
-            'storage-ports',
+            'storage-m2-fit',
+            'gpu-case-height',
+            'ram-module-format',
+            'psu-case-length',
+            'psu-case-form-factor',
+            'psu-connectors',
+            'cooler-ram-clearance',
             'psu-wattage',
             'cooler-socket',
             'cooler-height',
@@ -635,7 +644,7 @@ describe('compatibility engine full build', () => {
 
     it('aggregates an incompatible full build to a single overall verdict', () => {
         const build = fullBuild();
-        build[4] = psu('PSU 300W', { wattage: 300 });
+        build[4].specs.wattage = 300;
         const report = checkBuild(build);
 
         assert.equal(report.overall, 'incompatible');
@@ -714,8 +723,8 @@ describe('Chapter 6 review regressions', () => {
         drive.specs.formFactor = 'M.2 2280';
         const report = checkBuild([fullMotherboard(), drive]);
 
-        assert.equal(resultFor(report, 'storage-interface')[0].status, 'unknown');
-        assert.equal(resultFor(report, 'storage-interface')[0].blocking, true);
+        assert.equal(resultFor(report, 'storage-m2-fit')[0].status, 'unknown');
+        assert.equal(resultFor(report, 'storage-m2-fit')[0].blocking, true);
         assert.equal(resultFor(report, 'storage-ports').length, 0);
     });
 
@@ -727,4 +736,18 @@ describe('Chapter 6 review regressions', () => {
 
         assert.equal(resultFor(report, 'psu-connectors')[0].status, 'incompatible');
     });
+});
+
+it('assigns SATA and NVMe drives to distinct slots with the right lengths', () => {
+    const board = fullMotherboard();
+    board.specs.m2Slots = [
+        { protocols: ['SATA', 'NVMe'], lengthsMm: [80] },
+        { protocols: ['NVMe'], lengthsMm: [80] },
+    ];
+    const nvme = { ...storage('NVMe drive', 'NVMe'), specs: { interface: 'NVMe', lengthMm: 80 } };
+    const sata = { ...storage('SATA drive', 'SATA'), specs: { interface: 'SATA', formFactor: 'M.2', lengthMm: 80 } };
+
+    assert.equal(resultFor(checkBuild([board, nvme, sata]), 'storage-m2-fit')[0].status, 'compatible');
+    sata.specs.lengthMm = 110;
+    assert.equal(resultFor(checkBuild([board, nvme, sata]), 'storage-m2-fit')[0].status, 'incompatible');
 });

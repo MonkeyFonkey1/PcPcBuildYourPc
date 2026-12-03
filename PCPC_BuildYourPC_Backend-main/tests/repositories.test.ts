@@ -74,6 +74,17 @@ describe('session persistence boundary', () => {
         });
     }
 
+    it('version-guards snapshot history changes and reports a safe conflict', async () => {
+        const { document } = fixture();
+        document.save = async () => {
+            assert.equal(document.getChanges().$inc?.__v, 1);
+            throw new mongoose.Error.VersionError(document, 3, ['builds.0.snapshots']);
+        };
+        await assert.rejects(sessions.updateBuildsIfFound('synthetic', builds => {
+            builds[0].snapshots = [{ components: [], partsTotal: null, savedAt: new Date() }];
+        }), { statusCode: 409 });
+    });
+
     it('keeps concurrent-friendly append semantics instead of overwriting the full builds array', async () => {
         const { document } = fixture();
         await sessions.upsertAndSaveBuilds('synthetic', builds => {

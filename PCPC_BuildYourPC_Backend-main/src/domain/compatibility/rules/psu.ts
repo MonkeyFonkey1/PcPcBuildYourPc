@@ -78,7 +78,10 @@ export function checkPsu(components: ComponentRecord[]): CheckResult[] {
         } else if (requiredConnectors && availableConnectors) {
             const remaining = [...availableConnectors];
             const missing = requiredConnectors.filter(connector => {
-                const index = remaining.indexOf(connector);
+                let index = remaining.indexOf(connector);
+                if (index === -1 && (connector === 'pcie-6-pin' || connector === 'pcie-8-pin')) {
+                    index = remaining.indexOf('pcie-6+2-pin');
+                }
                 if (index === -1) return true;
                 remaining.splice(index, 1);
                 return false;
@@ -92,7 +95,7 @@ export function checkPsu(components: ComponentRecord[]): CheckResult[] {
                     : `PSU (${psu.modelName}) provides all connectors required by GPU (${gpu.modelName}).`,
                 involved: [psu.modelName, gpu.modelName],
             });
-        } else if (requiredConnectors || availableConnectors) {
+        } else {
             results.push({
                 rule: PSU_CONNECTORS_RULE,
                 status: 'unknown',

@@ -88,12 +88,13 @@ export async function generateAutomaticBuild(
         const totalPrice = components.reduce((sum, comp) => sum + (comp.price || 0), 0);
 
         const newBuild = {
-            buildId: `build_${Date.now()}`,
+            buildId: uuidv4(),
             components: components.map(comp => ({ type: comp.type, modelName: comp.modelName, price: comp.price })),
             totalPrice,
             createdAt: new Date(),
             expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
             aiGenerated: true,
+            status: 'saved' as const,
         };
 
         await sessionBuildRepository.upsertAndSaveBuilds(effectiveSessionId, builds => {

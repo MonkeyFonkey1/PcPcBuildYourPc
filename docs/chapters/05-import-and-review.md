@@ -2,6 +2,14 @@
 
 Status: implemented, corrected after an independent review, and re-verified on 2026-11-27; owner review pending. Chapter 6 has not been started.
 
+New publication writes a source candidate ID for each imported specification
+it actually supplies. Existing values retain their source links, and approved
+manual corrections continue to identify overrides. Historical values without a
+source link remain unclassified at field level. Catalogue enrichment and a
+backup-and-restore rehearsal against the owner's environment still require
+authoritative source data and access to a disposable database.
+
+
 ## Review corrections (2026-11-27)
 
 An independent review reproduced failures the first version's tests missed. All

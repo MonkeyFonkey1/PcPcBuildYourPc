@@ -12,6 +12,16 @@ concern and are out of scope for the engine.
 
 ## Status: complete (4 of 4 stages) — owner review pending
 
+## Hardware coverage follow-up
+
+The catalogue accepts RAM module format and height, GPU height, PSU form factor,
+length and connectors, cooler RAM clearance, case clearances and bay sizes, and
+per-slot M.2 protocols and accepted lengths. The engine evaluates those fields
+and allocates M.2 slots and drive bays across the full selection. Missing inputs
+return blocking unknowns for automatic selection. Existing imports may lack
+these fields. Populate them with reviewed specifications, including installed
+BIOS support, through the existing catalogue review workflow.
+
 ## Review corrections
 
 - Manual save, session validation, step-by-step validation and replacement now

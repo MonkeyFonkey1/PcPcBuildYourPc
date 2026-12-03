@@ -50,7 +50,18 @@ export function getConnectors(
 ): string[] | undefined {
     const connectors = component?.specs?.[key];
     if (!Array.isArray(connectors)) return undefined;
-    const normalized = connectors.map(normalizeCompatibilityValue);
+    const normalized = connectors.map(value => {
+        const connector = normalizeCompatibilityValue(value);
+        const compact = connector?.replace(/[\s-]+/g, '');
+        switch (compact) {
+            case '6pin': case '6pinpcie': case 'pcie6pin': return 'pcie-6-pin';
+            case '8pin': case '8pinpcie': case 'pcie8pin': return 'pcie-8-pin';
+            case '6+2pin': case '6+2pinpcie': case 'pcie6+2pin': return 'pcie-6+2-pin';
+            case '12vhpwr': return '12vhpwr';
+            case '12v2x6': return '12v-2x6';
+            default: return connector;
+        }
+    });
     return normalized.every((connector): connector is string => connector !== undefined)
         ? normalized
         : undefined;

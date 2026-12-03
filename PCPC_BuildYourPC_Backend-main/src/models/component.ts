@@ -45,6 +45,11 @@ const SpecCorrectionSchema: Schema = new Schema({
     correctedBy: { type: String },
 }, { _id: false });
 
+const SpecSourceSchema = new Schema({
+    field: { type: String, required: true },
+    importCandidateId: { type: String, required: true },
+}, { _id: false });
+
 export interface ComponentProvenance {
     sourceType: ComponentSourceType;
     sourceName?: string;
@@ -54,6 +59,7 @@ export interface ComponentProvenance {
     reviewedAt?: Date;
     reviewedBy?: string;
     corrections: SpecCorrection[];
+    specSources?: { field: string; importCandidateId: string }[];
 }
 
 export interface ComponentLifecycle {
@@ -107,6 +113,7 @@ const ComponentSchema: Schema = new Schema(
                 reviewedAt: { type: Date },
                 reviewedBy: { type: String },
                 corrections: { type: [SpecCorrectionSchema], default: undefined },
+                specSources: { type: [SpecSourceSchema], default: undefined },
             },
             default: undefined,
         },

@@ -1,7 +1,9 @@
 import express from 'express';
 import {
+    createSession,
     getAllBuildsInSession,
     getBuildById,
+    getBuildPriceComparison,
     createOrUpdateBuild,
     deleteBuildById,
     validateSessionBuild,
@@ -11,8 +13,10 @@ import {
 
 const router = express.Router();
 
+router.post('/', createSession); // Server-side empty-session creation (Chapter 7)
 router.get('/:sessionId/builds', getAllBuildsInSession);
 router.get('/:sessionId/builds/:buildId', getBuildById);
+router.get('/:sessionId/builds/:buildId/prices', getBuildPriceComparison); // Saved vs current prices (Chapter 7)
 router.post('/:sessionId/builds', createOrUpdateBuild);
 router.delete('/:sessionId/builds/:buildId', deleteBuildById);
 

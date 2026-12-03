@@ -199,7 +199,7 @@ describe('publishCandidate', () => {
         const candidate = fakeCandidate({
             review: { state: 'approved' },
             matching: { status: 'matched', matchedComponentIds: ['c1'], reasons: ['exact brand+MPN'] },
-            componentPayload: { type: 'CPU', brand: 'AMD', modelName: 'Ryzen 5 7600', mpn: '100-100000923', specs: { socket: 'AM5', cores: 12 } },
+            componentPayload: { type: 'CPU', brand: 'AMD', modelName: 'Ryzen 5 7600', mpn: '100-100000923', specs: { socket: 'AM5', cores: 12, threads: 12 } },
         });
         patchCandidateRepo({ findByIdTyped: async () => candidate as never });
         let updateArgs: Record<string, unknown> | null = null;
@@ -222,6 +222,9 @@ describe('publishCandidate', () => {
         // Legacy AI provenance is never replaced by the import stamp.
         const provenance = (updateArgs as { provenance?: { sourceType: string } } | null)?.provenance;
         assert.equal(provenance?.sourceType, 'chatgpt');
+        assert.deepEqual((provenance as { specSources?: unknown })?.specSources, [
+            { field: 'threads', importCandidateId: 'candidate-1' },
+        ]);
         assert.equal(cacheInvalidations, 1);
         assert.equal(result.conflicts?.length, 0);
         assert.equal(candidate.review.state, 'published');
@@ -406,6 +409,7 @@ describe('publishCandidate', () => {
         assert.deepEqual(result.conflicts, [{ field: 'cores', existingValue: 6, importedValue: 8 }]);
         // The specs keep the existing value; the candidate is NOT published.
         assert.equal(candidate.review.state, 'approved');
+        assert.equal(candidate.publishedRefs?.componentId, 'c1');
         assert.deepEqual(
             (candidate.unresolvedConflicts as unknown as { field: string }[]).map(item => item.field),
             ['cores']
@@ -452,6 +456,8 @@ describe('publishCandidate', () => {
         const corrections = (updateArgs as { provenance?: { corrections?: { field: string; correctedValue: number }[] } } | null)?.provenance?.corrections ?? [];
         assert.equal(corrections[0]?.field, 'cores');
         assert.equal(corrections[0]?.correctedValue, 8);
+        const sources = (updateArgs as { provenance?: { specSources?: unknown } } | null)?.provenance?.specSources;
+        assert.deepEqual(sources, [{ field: 'cores', importCandidateId: 'candidate-2' }]);
     });
 
     it('returns the exact batch candidate ids from staging', async () => {

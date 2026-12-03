@@ -41,19 +41,29 @@ export async function getComponentById(id: string): Promise<ComponentRecord> {
     return component;
 }
 
+// The compatibility search is draft-scoped (Chapter 7 stage 2): the caller
+// must name the draft being edited so the build's actual selections — not
+// the session's last build — drive the filtering. The cache key already
+// covers the full draft component state (engineVersion 2), so results cached
+// for a different draft's state can never be returned.
 export async function searchCompatibleComponents(
     type: string,
-    sessionId: string
+    sessionId: string,
+    buildId: string
 ): Promise<ComponentRecord[]> {
+    if (!buildId) {
+        throw new BadRequestError('buildId is required to scope the search to a draft');
+    }
+
     const session = await sessionBuildRepository.findSession(sessionId);
 
     if (!session) {
         throw new NotFoundError('Session not found');
     }
 
-    const build = session.builds.at(-1);
+    const build = session.builds.find(candidate => candidate.buildId === buildId);
     if (!build) {
-        throw new NotFoundError('No build found in session');
+        throw new NotFoundError('Build not found');
     }
 
     const resolved = await Promise.all(build.components.map(getFullComponent));
@@ -83,9 +93,10 @@ export async function searchCompatibleComponents(
 }
 
 export async function getCompatibleMotherboards(
-    sessionId: string
+    sessionId: string,
+    buildId: string
 ): Promise<ComponentRecord[]> {
-    return searchCompatibleComponents('Motherboard', sessionId);
+    return searchCompatibleComponents('Motherboard', sessionId, buildId);
 }
 
 export async function searchComponentsWithoutCompatibility(

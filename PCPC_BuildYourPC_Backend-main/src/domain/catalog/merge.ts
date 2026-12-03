@@ -21,6 +21,11 @@ export interface SpecCorrectionRecord {
     correctedBy?: string;
 }
 
+export interface SpecSourceRecord {
+    field: string;
+    importCandidateId: string;
+}
+
 export interface ComponentProvenanceRecord {
     sourceType: string;
     reviewStatus: string;
@@ -28,6 +33,7 @@ export interface ComponentProvenanceRecord {
     sourceUrl?: string;
     collectedAt?: Date;
     corrections?: SpecCorrectionRecord[];
+    specSources?: SpecSourceRecord[];
 }
 
 export interface MergeConflict {
