@@ -1,12 +1,5 @@
 # PCPC Build Your PC
 
-## Improvement project documentation
-
-The current application is being improved in chapters. Contributors and AI coding agents should start with [AGENTS.md](AGENTS.md) and the [documentation index](docs/README.md). The [Chapter 1 handoff](docs/chapters/01-project-rules.md) defines the documentation-only first assignment. The linked documents distinguish the existing implementation from planned improvements; the setup instructions below describe the current application.
-
-PCPC Build Your PC is a full-stack application for creating custom desktop PC configurations. Users can build a system manually from compatible components or provide a budget and usage preferences to receive an AI-assisted recommendation.
-
-The application validates important hardware constraints, stores builds by browser session, allows components to be replaced, and keeps previously generated configurations available without requiring a user account.
 
 ## Main Features
 
