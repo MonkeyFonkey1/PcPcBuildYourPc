@@ -1,108 +1,41 @@
-.container {
-  background-color: #1a1a1a;
-  padding: 2rem;
-  border-radius: 20px;
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
-  color: white;
-  max-width: 900px;
-  margin: 2rem auto;
-  position: relative;
+.container { padding-top: 1.65rem; }
+.header { margin-bottom: 2rem; }
+.workspace { display: grid; grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr); align-items: start; gap: 1.7rem; }
+.progress { padding: 1.1rem; background: var(--panel); border-radius: 1rem; box-shadow: var(--panel-depth); }
+.progressHeading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .3rem .5rem .85rem; }
+.progressHeading h2 { font-size: 1.15rem; }
+.progressHeading > span { color: var(--muted); font-size: .79rem; white-space: nowrap; }
+.steps, .componentList { list-style: none; padding: 0; margin: 0; }
+.steps { display: grid; gap: .3rem; }
+.steps li { display: flex; align-items: center; gap: .63rem; padding: .5rem; border-radius: .65rem; }
+.steps li[aria-current="step"] { background: var(--selected); box-shadow: 3px 4px 8px #55427536; }
+.stepIndex { flex: 0 0 1.65rem; text-align: center; line-height: 1.65rem; color: var(--iris-deep); background: var(--iris); border-radius: .45rem; font-size: .75rem; font-variant-numeric: tabular-nums; }
+.steps li[aria-current="step"] .stepIndex { background: var(--iris-deep); color: #fff; }
+.stepText { display: grid; min-width: 0; font-size: .89rem; }
+.stepText small { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--muted); }
+.picker { min-width: 0; padding: clamp(1.15rem, 3vw, 2rem); background: var(--surface); border-radius: 1rem; box-shadow: var(--panel-depth); }
+.picker h2 { font-size: clamp(1.5rem, 4vw, 2.2rem); }
+.componentList { margin-top: 1rem; }
+.componentItem { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line); padding-block: 1.05rem; }
+.componentItem:last-child { border-bottom: 0; }
+.part { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.partAction { display: grid; justify-items: end; gap: .6rem; text-align: end; }
+.partAction small, .part small, .specs { color: var(--muted); }
+.specs { display: flex; flex-wrap: wrap; gap: .28rem .7rem; margin: .35rem 0 0; font-size: .79rem; }
+.specs div { display: flex; gap: .3rem; }
+.specs dt { text-transform: capitalize; }
+.specs dd { margin: 0; color: var(--ink); }
+.status { margin-top: .8rem; color: var(--muted); }
+.error { padding: .8rem 1rem; margin-bottom: 1rem; background: #f6e2ea; color: #692541; border-radius: .65rem; }
+.buttonRow { display: flex; flex-wrap: wrap; gap: .85rem; margin-top: 1.2rem; }
+@media (max-width: 700px) {
+    .container { padding-top: .45rem; }
+    .workspace { grid-template-columns: 1fr; gap: 1rem; }
+    .steps { display: flex; overflow-x: auto; padding: .2rem .15rem .5rem; }
+    .steps li { flex: none; white-space: nowrap; }
+    .stepText small { max-width: 9rem; }
 }
-
-.backButton {
-  position: absolute;
-  top: 15px;
-  left: 15px;
-  background: transparent;
-  color: #ffffff;
-  font-size: 1rem;
-  border: none;
-  cursor: pointer;
-  text-decoration: underline;
-}
-
-h1 {
-  font-size: 2rem;
-  margin-bottom: 1rem;
-  color: #ffffff;
-}
-
-h2 {
-  margin-top: 2rem;
-  font-size: 1.5rem;
-  color: #ffffff;
-}
-
-p {
-  margin-bottom: 1.5rem;
-  font-size: 1rem;
-  color: #cccccc;
-}
-
-.componentList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  max-height: 400px;
-  overflow-y: auto;
-}
-
-.componentItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  background: #2a2a2a;
-  padding: 1rem;
-  border-radius: 10px;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-  word-break: break-word;
-  transition: background 0.3s ease;
-}
-
-.componentItem:hover {
-  background: #333;
-}
-
-.componentItem span {
-  max-width: 70%;
-}
-
-
-.specs {
-  font-size: 0.85rem;
-  color: #aaa;
-  margin-top: 0.3rem;
-}
-
-.summary {
-  margin-top: 1.5rem;
-  background: #2e2e2e;
-  padding: 1rem;
-  border-radius: 12px;
-}
-
-.buildItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: #3a3a3a;
-  padding: 0.8rem 1rem;
-  border-radius: 8px;
-  margin-bottom: 0.5rem;
-}
-
-.homeButton {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  z-index: 10;
-}
-
-.error {
-  color: red;
-  margin-top: 1rem;
+@media (max-width: 420px) {
+    .componentItem { align-items: flex-start; flex-wrap: wrap; }
+    .partAction { width: 100%; display: flex; justify-content: space-between; align-items: center; text-align: start; }
 }

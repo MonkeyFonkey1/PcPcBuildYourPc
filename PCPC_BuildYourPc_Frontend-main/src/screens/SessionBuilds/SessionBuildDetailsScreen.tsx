@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import apiClient from "../../api/client";
 import styles from "./SessionBuildDetailsScreen.module.css";
 
@@ -16,7 +16,6 @@ function SessionBuildDetailsScreen() {
   const [totalPrice, setTotalPrice] = useState(0);
   const [createdAt, setCreatedAt] = useState("");
   const [error, setError] = useState("");
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchBuildDetails = async () => {
@@ -41,13 +40,11 @@ function SessionBuildDetailsScreen() {
   }, [sessionId, buildId]);
 
   return (
-    <div className={styles.container}>
-      <button className={styles.backButton} onClick={() => navigate("/session-builds")}>
-        ← Back to Session Builds
-      </button>
-      <h1>Build Details</h1>
+    <main className={`app-main ${styles.container}`}>
+      <Link className="text-link" to="/session-builds">← Your builds</Link>
+      <h1 className="page-title">Build details</h1>
 
-      {error && <p className={styles.error}>{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
 
       <div className={styles.infoBox}>
         <p><strong>Build ID:</strong> {buildId}</p>
@@ -63,7 +60,7 @@ function SessionBuildDetailsScreen() {
           </li>
         ))}
       </ul>
-    </div>
+    </main>
   );
 }
 

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import apiClient from "../../api/client";
 import styles from "./SessionBuildsScreen.module.css";
-import { useNavigate } from "react-router-dom";
-import CustomButton from "../../components/CustomButton/CustomButton";
+import { Link } from "react-router-dom";
+import buttons from "../../components/CustomButton/CustomButton.module.css";
 
 interface BuildType {
   buildId: string;
@@ -15,7 +15,6 @@ function SessionBuildsScreen() {
   const [builds, setBuilds] = useState<BuildType[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const navigate = useNavigate();
   const sessionId = localStorage.getItem("sessionId");
 
   useEffect(() => {
@@ -32,7 +31,7 @@ function SessionBuildsScreen() {
         setBuilds(response.data);
       } catch (err) {
         console.error("Failed to load builds:", err);
-        setError("There are no session builds available!");
+        setError("Could not load your builds. Try again in a moment.");
       } finally {
         setLoading(false);
       }
@@ -42,27 +41,37 @@ function SessionBuildsScreen() {
   }, [sessionId]);
 
   return (
-    <div className={styles.container}>
-      <button className={styles.backButton} onClick={() => navigate("/")}>← Home</button>
-      <h1>Session Builds</h1>
+    <main className={`app-main ${styles.container}`}>
+      <h1 className="page-title">Your builds</h1>
+      <p className="page-intro">Open a build to review its parts and saved total.</p>
 
-      {loading && <p>Loading builds...</p>}
-      {error && <p className={styles.error}>{error}</p>}
+      {loading && <p className={styles.notice} role="status">Loading builds…</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
+      {!loading && !error && builds.length === 0 && (
+        <section className={styles.empty}>
+          <h2>No builds yet</h2>
+          <p>Start choosing parts and your build will appear here.</p>
+          <Link className={`${buttons.button} ${buttons.primary}`} to="/build">Start a manual build</Link>
+        </section>
+      )}
 
-      <ul className={styles.buildList}>
-        {builds.map((build) => (
-          <li key={build.buildId} className={styles.buildItem}>
-            <div>
-              <strong>Build ID:</strong> {build.buildId}<br />
-              <strong>Total Price:</strong> ${build.totalPrice.toFixed(2)}<br />
-              <strong>Components:</strong> {build.components.length}<br />
-              <strong>Created At:</strong> {new Date(build.createdAt).toLocaleString()}
-            </div>
-            <CustomButton text="View" onClick={() => navigate(`/session-builds/${build.buildId}`)} />
+      {builds.length > 0 && <ul className={styles.buildList}>
+        {builds.map((build) => {
+          const title = build.components.find(part => part.type === "CPU")?.modelName
+            ?? build.components[0]?.modelName ?? "Untitled build";
+          return (
+            <li key={build.buildId} className={styles.buildItem}>
+              <div>
+                <h2>{title}</h2>
+                <p>{build.components.length} parts · <time dateTime={build.createdAt}>{new Date(build.createdAt).toLocaleDateString()}</time></p>
+              </div>
+              <p className={styles.total}><strong>{build.totalPrice.toFixed(2)}</strong><small>Parts subtotal</small></p>
+              <Link className={buttons.button} to={`/session-builds/${encodeURIComponent(build.buildId)}`}>View build</Link>
             </li>
-        ))}
-      </ul>
-    </div>
+          );
+        })}
+      </ul>}
+    </main>
   );
 }
 

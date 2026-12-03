@@ -127,70 +127,92 @@ function ManualBuildScreen() {
   }, [currentStep, fetchCompatibleComponents]);
 
   return (
-    <div className={styles.container}>
-      <button className={styles.backButton} onClick={() => navigate("/")}>← Home</button>
-      <h1>Manual PC Build</h1>
-      <p>Select components one step at a time. Only compatible options will be shown.</p>
+    <main className={`app-main ${styles.container}`}>
+      <header className={styles.header}>
+        <h1 className="page-title">Manual build</h1>
+        <p className="page-intro">Choose the parts for your PC, one component at a time.</p>
+      </header>
 
-      {currentStep !== null && currentType ? (
-        <>
-          <h2>Select {currentType}</h2>
-          {loading ? (
-            <p>Loading {currentType}s...</p>
-          ) : (
-            <ul className={styles.componentList}>
-              {availableComponents.map(comp => (
-                <li key={comp._id} className={styles.componentItem}>
-                  <div>
-                    <strong>{comp.modelName}</strong> - ${comp.price.toFixed(2)}
-                    {comp.specs && (
-                      <div className={styles.specs}>
-                        {Object.entries(comp.specs)
-                          .slice(0, 3)
-                          .map(([key, val], i) => (
-                            <div key={i}>
-                              {key}: {typeof val === "object" ? JSON.stringify(val) : val}
-                            </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <CustomButton text="Select" onClick={() => handleComponentSelect(comp)} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      ) : selectedComponents.length === SELECTION_ORDER.length ? (
-        <>
-          <h2>✅ Build Complete</h2>
-          <ul className={styles.summary}>
-            {selectedComponents.map((comp) => (
-              <li key={comp._id} className={styles.summaryItem}>
-                <div>
-                  <strong>{comp.type}:</strong> {comp.modelName} - ${comp.price.toFixed(2)}
-                </div>
-                <CustomButton
-                  text="Edit"
-                  onClick={() => {
-                    setEditingType(comp.type);
-                    setCurrentStep(SELECTION_ORDER.indexOf(comp.type));
-                  }}
-                />
-              </li>
-            ))}
-          </ul>
-          <div className={styles.buttonRow}>
-            <CustomButton text="Save Build" onClick={handleSaveBuild} />
-            <CustomButton text="Cancel" onClick={() => navigate("/")} />
+      <div className={styles.workspace}>
+        <aside className={styles.progress} aria-label="Build progress">
+          <div className={styles.progressHeading}>
+            <h2>Your parts</h2>
+            <span>{selectedComponents.length} of {SELECTION_ORDER.length}</span>
           </div>
-        </>
-      ) : (
-        <p className={styles.error}>Something went wrong. Please refresh the page.</p>
-      )}
+          <ol className={styles.steps}>
+            {SELECTION_ORDER.map((type, index) => {
+              const selected = selectedComponents.find(part => part.type === type);
+              return (
+                <li key={type} aria-current={currentType === type ? "step" : undefined}>
+                  <span className={styles.stepIndex}>{index + 1}</span>
+                  <span className={styles.stepText}>
+                    <strong>{type}</strong>
+                    {selected && <small>{selected.modelName}</small>}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        </aside>
 
-      {error && <p className={styles.error}>{error}</p>}
-    </div>
+        <section className={styles.picker} aria-busy={loading}>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+          {currentStep !== null && currentType ? (
+            <>
+              <h2>Select {currentType === "Storage" || currentType === "RAM" ? currentType : `a ${currentType}`}</h2>
+              {loading ? (
+                <p className={styles.status} role="status">Loading components…</p>
+              ) : availableComponents.length === 0 ? (
+                !error && <p className={styles.status}>No {currentType} options are available for this build.</p>
+              ) : (
+                <ul className={styles.componentList}>
+                  {availableComponents.map(comp => (
+                    <li key={comp._id} className={styles.componentItem}>
+                      <div className={styles.part}>
+                        <strong>{comp.modelName}</strong>
+                        {comp.specs && (
+                          <dl className={styles.specs}>
+                            {Object.entries(comp.specs).slice(0, 3).map(([key, val]) => (
+                              <div key={key}>
+                                <dt>{key.replace(/([a-z])([A-Z])/g, "$1 $2")}</dt>
+                                <dd>{typeof val === "object" ? JSON.stringify(val) : String(val)}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                      </div>
+                      <div className={styles.partAction}>
+                        <small>{comp.price === undefined ? "Price unavailable" : `${comp.price.toFixed(2)} catalogue price`}</small>
+                        <CustomButton text="Select" onClick={() => handleComponentSelect(comp)} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : selectedComponents.length === SELECTION_ORDER.length ? (
+            <>
+              <h2>Review your build</h2>
+              <ul className={styles.componentList}>
+                {selectedComponents.map(comp => (
+                  <li key={comp._id} className={styles.componentItem}>
+                    <div className={styles.part}><small>{comp.type}</small><strong>{comp.modelName}</strong><small>{comp.price === undefined ? "Price unavailable" : `${comp.price.toFixed(2)} catalogue price`}</small></div>
+                    <CustomButton text="Edit" onClick={() => {
+                      setEditingType(comp.type);
+                      setCurrentStep(SELECTION_ORDER.indexOf(comp.type));
+                    }} />
+                  </li>
+                ))}
+              </ul>
+              <div className={styles.buttonRow}>
+                <CustomButton variant="primary" text="Save build" onClick={handleSaveBuild} />
+                <CustomButton text="Cancel" onClick={() => navigate("/")} />
+              </div>
+            </>
+          ) : <p className={styles.status}>Select a component to continue.</p>}
+        </section>
+      </div>
+    </main>
   );
 }
 

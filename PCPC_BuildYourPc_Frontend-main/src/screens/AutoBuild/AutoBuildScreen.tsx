@@ -25,7 +25,7 @@ function AutoBuildScreen() {
     const [error, setError] = useState("");
     const [editingComponentType, setEditingComponentType] = useState<string | null>(null);
     const [availableComponents, setAvailableComponents] = useState<ComponentType[]>([]);
-    const buildRef = useRef<HTMLDivElement>(null);
+    const buildRef = useRef<HTMLElement>(null);
 
     const handleGenerateBuild = async () => {
         const sessionId = localStorage.getItem("sessionId");
@@ -128,69 +128,81 @@ function AutoBuildScreen() {
     };
 
     return (
-        <div className={styles.container}>
-            <h1>Automatic PC Build</h1>
-            <p>Enter your preferences and budget, and let AI generate the best build for you.</p>
+        <main className={`app-main ${styles.container}`}>
+            <h1 className="page-title">Automatic build</h1>
+            <p className="page-intro">Describe what you’ll use your PC for and set a budget to generate a suggested parts list.</p>
 
-            <div className={styles.inputSection}>
+            <form className={styles.inputSection} onSubmit={event => {
+                event.preventDefault();
+                handleGenerateBuild();
+            }}>
+                <label htmlFor="build-preferences">What will you use it for?</label>
                 <textarea
+                    id="build-preferences"
                     className={styles.input}
-                    placeholder="Describe your needs (e.g., gaming, video editing)..."
+                    placeholder="Gaming, video editing, or a bit of both"
                     value={preferences}
-                    onChange={(e) => setPreferences(e.target.value)}
+                    onChange={event => setPreferences(event.target.value)}
                 />
+                <label htmlFor="build-budget">Budget</label>
                 <input
+                    id="build-budget"
                     className={styles.input}
                     type="number"
-                    placeholder="Enter your budget ($)"
+                    placeholder="Enter your budget"
                     value={budget}
-                    onChange={(e) => setBudget(e.target.value)}
+                    onChange={event => setBudget(event.target.value)}
                 />
-                <CustomButton text="Generate Build" onClick={handleGenerateBuild} />
-            </div>
+                <div className={styles.formAction}>
+                    <CustomButton variant="primary" type="submit" disabled={loading}
+                        text={loading ? "Working…" : "Generate build"} />
+                </div>
+            </form>
 
-            {loading && <p className={styles.loading}>⏳ Processing...</p>}
-            {error && <p className={styles.error}>{error}</p>}
+            {loading && <p className={styles.loading} role="status">Working on your build…</p>}
+            {error && !editingComponentType && <p className={styles.error} role="alert">{error}</p>}
 
             {build && (
-  <div ref={buildRef} className={styles.resultBox}>
-    <h2>Generated PC Build</h2>
-    <div className={styles.buildList}>
-      <ul>
-        {build.components.map((comp, index) => (
-          <li key={index} className={styles.buildItem}>
-            <span>
-              <strong>{comp.type}:</strong> {comp.modelName} - ${comp.price.toFixed(2)}
-            </span>
-            <CustomButton text="Edit" onClick={() => fetchAvailableComponents(comp.type)} />
-          </li>
-        ))}
-      </ul>
-      <p className={styles.totalPrice}>
-        <strong>Total Price:</strong> ${build.totalPrice.toFixed(2)}
-      </p>
-    </div>
-  </div>
-)}
+                <section ref={buildRef} className={styles.resultBox}>
+                    <h2>Suggested parts</h2>
+                    <ul className={styles.buildList}>
+                        {build.components.map((comp, index) => (
+                            <li key={index} className={styles.buildItem}>
+                                <span><small>{comp.type}</small><strong>{comp.modelName}</strong></span>
+                                <span>{comp.price === undefined ? "Price unavailable" : comp.price.toFixed(2)}</span>
+                                <CustomButton text="Edit" onClick={() => fetchAvailableComponents(comp.type)} />
+                            </li>
+                        ))}
+                    </ul>
+                    <p className={styles.totalPrice}><strong>Parts total</strong> {build.totalPrice.toFixed(2)}</p>
+                </section>
+            )}
 
-{editingComponentType && (
-  <div className={styles.selectionModal}>
-    <div className={styles.modalContent}>
-      <h2>Select a New {editingComponentType}</h2>
-      <ul className={styles.componentList}>
-        {availableComponents.map((comp) => (
-          <li key={comp._id} className={styles.componentItem}>
-            <span><strong>{comp.modelName}</strong> - ${comp.price.toFixed(2)}</span>
-            <CustomButton text="Select" onClick={() => handleReplaceComponent(comp._id)} />
-          </li>
-        ))}
-      </ul>
-      <CustomButton text="Cancel" onClick={() => setEditingComponentType(null)} />
-    </div>
-  </div>
-)}
-
-        </div>
+            {editingComponentType && (
+                <dialog className={styles.modalContent} aria-labelledby="replacement-title"
+                    ref={dialog => { if (dialog && !dialog.open) dialog.showModal(); }}
+                    onCancel={() => setEditingComponentType(null)}>
+                    <div className={styles.modalHeader}>
+                        <h2 id="replacement-title">Replace {editingComponentType}</h2>
+                        <CustomButton text="Cancel" onClick={() => setEditingComponentType(null)} />
+                    </div>
+                    {error && <p className={styles.error} role="alert">{error}</p>}
+                    {availableComponents.length === 0 ? (
+                        <p role="status">{loading ? "Loading components…" : "No alternatives are available for this build."}</p>
+                    ) : (
+                        <ul className={styles.buildList}>
+                            {availableComponents.map(comp => (
+                                <li key={comp._id} className={styles.buildItem}>
+                                    <strong>{comp.modelName}</strong>
+                                    <span>{comp.price === undefined ? "Price unavailable" : comp.price.toFixed(2)}</span>
+                                    <CustomButton text="Select" disabled={loading} onClick={() => handleReplaceComponent(comp._id)} />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </dialog>
+            )}
+        </main>
     );
 }
 

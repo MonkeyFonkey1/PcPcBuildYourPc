@@ -1,45 +1,19 @@
-.container {
-    background-color: #1a1a1a;
-    color: white;
-    max-width: 800px;
-    margin: 2rem auto;
-    padding: 2rem;
-    border-radius: 20px;
-  }
-  
-  h1 {
-    font-size: 2rem;
-    margin-bottom: 1.5rem;
-    color: white;
-  }
-  
-  .buildList {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-  }
-  
-  .buildItem {
-    background: #2a2a2a;
-    padding: 1rem;
-    border-radius: 12px;
-    margin-bottom: 1rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-  }
-  
-  .error {
-    color: red;
-    margin-top: 1rem;
-  }
-  
-  .backButton {
-    background: transparent;
-    border: none;
-    color: #aaa;
-    font-size: 1rem;
-    margin-bottom: 1rem;
-    cursor: pointer;
-  }
-  
+.container { padding-top: 1.65rem; }
+.buildList { list-style: none; padding: 0 clamp(1rem, 3vw, 1.8rem); margin: 1.7rem 0 0; max-width: 62rem; background: var(--surface); border-radius: 1rem; box-shadow: var(--panel-depth); }
+.buildItem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(7rem, auto) auto; align-items: center; gap: 1.2rem; padding-block: 1.15rem; overflow-wrap: anywhere; }
+.buildItem + .buildItem { border-top: 1px solid var(--line); }
+.buildItem h2 { font-size: 1.18rem; }
+.buildItem p { margin-top: .2rem; color: var(--muted); font-size: .88rem; }
+.total { display: grid; font-variant-numeric: tabular-nums; }
+.total strong { color: var(--ink); }
+.empty { background: var(--rose); border-radius: 1rem; box-shadow: var(--panel-depth); padding: clamp(1.3rem, 5vw, 3rem); max-width: 50rem; margin-top: 1.75rem; }
+.empty h2 { font-size: clamp(1.55rem, 4vw, 2.2rem); }
+.empty p { color: var(--muted); margin: .55rem 0 1.2rem; }
+.notice, .error { margin-top: 1rem; }
+.error { background: #f6e2ea; color: #692541; border-radius: .7rem; padding: .8rem 1rem; }
+@media (max-width: 580px) {
+    .container { padding-top: .45rem; }
+    .buildItem { grid-template-columns: 1fr auto; gap: .75rem; }
+    .buildItem .total { grid-column: 1; grid-row: 2; }
+    .buildItem > a { grid-row: span 2; }
+}
