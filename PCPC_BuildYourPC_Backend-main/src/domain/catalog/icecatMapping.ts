@@ -240,17 +240,17 @@ const SPEC_FIELD_NAMES: Record<Category, Record<string, string>> = {
 };
 
 const ICECAT_CATEGORY_MAP: Record<string, Category> = {
-    'Processors': 'CPU',
-    'Motherboards': 'Motherboard',
-    'Memory modules': 'RAM',
-    'Graphics Cards': 'GPU',
-    'SSDs': 'Storage',
-    'HDDs': 'Storage',
-    'Power Supply Units': 'PSU',
-    'PC cases': 'Case',
-    'Computer cases': 'Case',
-    'CPU Coolers': 'CPU Cooler',
-    'Fans': 'Case Fan',
+    'processors': 'CPU',
+    'motherboards': 'Motherboard',
+    'memory modules': 'RAM',
+    'graphics cards': 'GPU',
+    'ssds': 'Storage',
+    'hdds': 'Storage',
+    'power supply units': 'PSU',
+    'pc cases': 'Case',
+    'computer cases': 'Case',
+    'cpu coolers': 'CPU Cooler',
+    'fans': 'Case Fan',
 };
 
 function parseModuleCount(layout: string | undefined): number | undefined {
@@ -366,9 +366,9 @@ export function icecatCategoryMismatch(
     generalInfo: IcecatGeneralInfo,
     operatorCategory: Category
 ): string | null {
-    const mapped = generalInfo.Category?.Name?.Value ? ICECAT_CATEGORY_MAP[generalInfo.Category.Name.Value] : undefined;
-    if (generalInfo.Category?.Name?.Value && mapped !== operatorCategory) {
-        return `Icecat category "${generalInfo.Category.Name.Value}" does not match manifest category "${operatorCategory}"`;
+    const categoryName = generalInfo.Category?.Name?.Value?.trim();
+    if (categoryName && ICECAT_CATEGORY_MAP[categoryName.toLowerCase()] !== operatorCategory) {
+        return `Icecat category "${categoryName}" does not match manifest category "${operatorCategory}"`;
     }
     return null;
 }

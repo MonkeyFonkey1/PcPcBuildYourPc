@@ -64,4 +64,4 @@ The experiment's 14 offline checks covered selected failure cases. Earlier in th
 
 ## University extension
 
-The owner intends to add a genetic optimizer and an adaptive MAPE-K experiment after the app is complete. The university assignment describes specific topic domains; adapting it to PC builds needs lecturer agreement. This is a later academic scope decision and does not block app completion. No optimizer research code, experiments or report writing belongs in the current app chapters.
+Chapter 10 delivers a production genetic solver for saved-build upgrades (D17). Its comparison with the deterministic baseline provides evidence for the later university work. The research extension, including the adaptive MAPE-K experiment and academic report, follows the application milestone. The university assignment describes specific topic domains, so adapting it to PC builds still needs lecturer agreement.

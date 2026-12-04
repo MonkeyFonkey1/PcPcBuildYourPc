@@ -37,11 +37,13 @@ export function buildSearchQuery(filter: ComponentSearchFilter): Record<string, 
 }
 
 function toRecord(document: IComponent): ComponentRecord {
-    return document.toObject() as unknown as ComponentRecord;
+    return toLeanRecord(document.toObject());
 }
 
 function toLeanRecord(document: unknown): ComponentRecord {
-    return document as ComponentRecord;
+    const record = document as ComponentRecord;
+    // Older rows can lack specs and Mongoose omits empty objects on toObject().
+    return { ...record, specs: record.specs ?? {} };
 }
 
 export function isValidComponentId(id: string): boolean {

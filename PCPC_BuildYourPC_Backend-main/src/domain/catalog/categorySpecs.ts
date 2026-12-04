@@ -60,6 +60,11 @@ const cpuSpecs = Joi.object({
 const motherboardSpecs = Joi.object({
     socket: Joi.string(),
     chipset: Joi.string(),
+    // Firmware version installed on the board or shipped for the exact offer,
+    // when manufacturer evidence establishes it. Companion to
+    // biosSupportedCpuModels below; stays absent until that evidence exists —
+    // a generic support list never fills it.
+    biosVersion: Joi.string(),
     // Complete CPU model list for the motherboard firmware known to be installed.
     biosSupportedCpuModels: Joi.array().items(Joi.string().trim().min(1)).min(1),
     formFactor: Joi.string().valid('ATX', 'mATX', 'mITX', 'E-ATX'),
@@ -78,7 +83,7 @@ const motherboardSpecs = Joi.object({
 
 const ramSpecs = Joi.object({
     moduleFormat: Joi.string().valid('DIMM', 'SO-DIMM'),
-    heightMm: positiveInt,
+    heightMm: Joi.number().positive(),
     memoryType: Joi.string().valid('DDR3', 'DDR4', 'DDR5'),
     capacityGb: positiveInt, // Total capacity of the kit.
     moduleCount: positiveInt,

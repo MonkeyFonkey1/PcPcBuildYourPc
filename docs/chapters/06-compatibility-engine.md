@@ -22,6 +22,15 @@ return blocking unknowns for automatic selection. Existing imports may lack
 these fields. Populate them with reviewed specifications, including installed
 BIOS support, through the existing catalogue review workflow.
 
+On 2026-12-04, the catalogue gained 60 manufacturer-sourced values across
+31 existing components. The batch filled missing memory formats and heights,
+M.2 slot specifications, GPU dimensions and power connectors, PSU dimensions
+and connectors, case PSU fit, and cooler mounting and height. Each new value
+has a source-candidate reference. All eight motherboards still require evidence
+of the BIOS firmware installed on the actual hardware. Some GPU clearances,
+cooler RAM clearances, and configuration-dependent storage fit inputs are
+also still unknown.
+
 ## Review corrections
 
 - Manual save, session validation, step-by-step validation and replacement now

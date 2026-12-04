@@ -1,6 +1,6 @@
 # Project instructions
 
-Read [the documentation index](docs/README.md) and the assigned chapter brief before changing this repository. The user wants the application completed first; the genetic algorithm and university experiments come afterward.
+Read [the documentation index](docs/README.md) and the assigned chapter brief before changing this repository. Chapter 10 delivers the production genetic solver for upgrade planning (D17). University research, including MAPE-K adaptation, fixed experimental snapshots, disturbances and academic deliverables, follows the application milestone.
 
 ## Working scope
 
@@ -19,7 +19,7 @@ Read [the documentation index](docs/README.md) and the assigned chapter brief be
 - Use one compatibility engine for manual builds, automatic selection and replacement. Unknown critical information must not pass silently.
 - Separate component specifications from retailer offers. Use explicit units, RON and integer bani in the new money model. Never infer that legacy dollar/euro amounts are RON.
 - Preserve specification provenance and reviewed corrections. Do not publish AI-generated specifications or prices as verified facts.
-- Keep the future optimizer boundary small: normalized problem in, candidates out, backend validation before acceptance. Do not implement the genetic algorithm, Python bridge or MAPE-K controller during app completion.
+- Keep the optimizer boundary small: normalized problem in, candidates out, backend validation before acceptance. Both solvers — the Chapter 8 deterministic optimizer and the Chapter 10 genetic solver — stay pure domain behind that same contract. Do not implement the Python bridge or MAPE-K controller during app completion, and do not add academic optimization libraries to the product.
 
 ## Delivery
 

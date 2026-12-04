@@ -144,6 +144,12 @@ describe('icecatCategoryMismatch', () => {
     it('accepts the matching category', () => {
         assert.equal(icecatCategoryMismatch(AMD_CPU_INFO, 'CPU'), null);
     });
+
+    it('recognizes the live Icecat Memory Modules category regardless of capitalization', () => {
+        const ramInfo = { Category: { Name: { Value: ' Memory Modules ' } } };
+        assert.equal(icecatCategoryMismatch(ramInfo, 'RAM'), null);
+        assert.match(icecatCategoryMismatch(ramInfo, 'CPU') ?? '', /does not match/);
+    });
 });
 
 const EVOMAG_PAGE = `

@@ -21,6 +21,13 @@ increments the session version when it removes drafts so a concurrent stale
 edit cannot overwrite the result. The manual wizard can retry a save after a
 404 by starting a new session and carrying over the in-progress selection.
 
+On 2026-12-04, all three cleanup tests passed against disposable MongoDB.
+Cleanup removed expired drafts and preserved saved builds, including older
+builds without snapshots or an explicit status. The configured database had
+23 valid snapshot revisions across seven builds. Five sessions with builds
+accepted reversible edits on the restored copy with all build contents
+preserved. The snapshot audit required no data repairs.
+
 ### Stage 4 (expiration, cleanup, edge cases, 2026-12-03)
 
 - Expiry model (decision D15): expiry is PER BUILD — each build carries its
@@ -60,7 +67,7 @@ edit cannot overwrite the result. The manual wizard can retry a save after a
   `npm run build` clean. Frontend builds (0 lint errors; 2 non-blocking
   `react-hooks/set-state-in-effect` warnings — one pre-existing in
   `ManualBuildScreen`, one from the stage 3 price fetch in
-  `SessionBuildDetailsScreen` — left for Chapter 11).
+  `SessionBuildDetailsScreen` — left for Chapter 12).
 
 ### Stage 3 review corrections
 
@@ -244,7 +251,7 @@ Implemented on 2026-12-03:
 - Frontend (`ManualBuildScreen.tsx`): the screen no longer invents a
   `sessionId` locally — it requests a server session and stores the returned
   id; the save call sends only `components` + `aiGenerated: false`. No visual
-  changes (Chapter 11 owns design).
+  changes (Chapter 12 owns design).
 
 Behavioral changes for callers:
 
@@ -268,4 +275,4 @@ Known preserved defects / later-stage work:
   schema does not define (the repository comment marks the fix as Chapter 7
   work) — not addressed in stage 1.
 - Session ids remain bearer tokens in localStorage without ownership
-  protections (Chapter 10 scope).
+  protections (Chapter 11 scope).

@@ -73,14 +73,14 @@ Store explicit units and normalize once at the integration boundary. In particul
 
 The automatic-build service calls an optimizer with a normalized catalogue snapshot, usable offers, requirements, budget and constraint context. The optimizer returns candidate component/offer references and selection metadata. It does not read MongoDB, fetch prices or create sessions. The service recomputes totals and runs authoritative validation before saving or returning accepted builds.
 
-Chapter 8 implements a straightforward deterministic selector. Later, another optimizer can implement the same contract. A future university optimizer may use Python, but adding a worker, bridge, service or research dependency is deferred until that work is assigned.
+Chapter 8 delivers deterministic selection from structured requirements (D16). Chapter 9 delivers AI intake and explanations through the application service boundary (D10). Validate interpreted requirements before invoking the selector. Chapter 10 uses a genetic solver behind the same pure-domain optimizer contract for saved-build upgrades (D17). The upgrade service verifies the complete build and prices only the parts being purchased using fresh in-stock offers. Saved prices remain available for historical comparison.
 
 ## Frontend responsibilities
 
 Preserve the existing screens, navigation, components and CSS Modules approach. Introduce a configured API client, shared domain-facing response types and focused hooks as the corresponding workflows are repaired. Keep request construction and error interpretation out of repeated screen code. Client validation helps users; the server remains authoritative.
 
-Visual design work is Chapter 11. Do not move business rules into React to support a visual change. Do not import backend Mongoose models into the frontend or introduce a monorepo tool/shared-package system without a concrete need and an explicit architecture decision.
+Visual design work is Chapter 12. Do not move business rules into React to support a visual change. Do not import backend Mongoose models into the frontend or introduce a monorepo tool/shared-package system without a concrete need and an explicit architecture decision.
 
 ## Migration and public exposure
 
-Maintain a documented mapping and rollback/recovery plan for schema/API changes. Preserve old builds and quarantine unverifiable legacy AI data. Implement ownership, administrator authorization and abuse controls with the features that need them; Chapter 10 verifies the combined public configuration rather than postponing all protections until then.
+Maintain a documented mapping and rollback/recovery plan for schema/API changes. Preserve old builds and quarantine unverifiable legacy AI data. Implement ownership, administrator authorization and abuse controls alongside the features that need them. Chapter 11 verifies the combined public configuration.

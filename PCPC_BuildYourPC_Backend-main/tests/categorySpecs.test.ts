@@ -63,6 +63,11 @@ describe('validateSpecs', () => {
         assert.equal(validateSpecs('GPU', undefined).ok, true);
     });
 
+    it('accepts fractional RAM heights from manufacturer datasheets', () => {
+        assert.equal(validateSpecs('RAM', { heightMm: 31.25 }).ok, true);
+        assert.equal(validateSpecs('RAM', { heightMm: 0 }).ok, false);
+    });
+
     it('preserves unknown extra keys for future compatibility inputs', () => {
         const result = validateSpecs('CPU', { socket: 'AM5', someFutureField: 'x' });
         assert.equal(result.ok, true);

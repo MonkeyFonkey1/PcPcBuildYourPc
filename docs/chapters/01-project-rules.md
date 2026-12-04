@@ -4,7 +4,7 @@
 
 Finish and independently verify the documentation foundation for PCPC. The owner will delegate this chapter to an AI that has no chat history. A starter package already exists; inspect and improve it rather than assuming you must recreate it.
 
-The application comes first. The genetic algorithm and university project are deferred. The owner values clean modular architecture, wants to preserve the backend's layered folder approach, and wants the frontend redesign near the end.
+The application comes first. The roadmap now includes a production genetic solver in Chapter 10. University research follows the application milestone. The owner wants to preserve the layered backend and schedule the frontend redesign near the end.
 
 ## Required reading
 
@@ -16,10 +16,10 @@ Inspect the actual package manifests, backend folders and representative manual/
 
 1. Inspect Git status and applicable instructions. Identify pre-existing work, especially experiments/ and any untracked logs. Do not delete, overwrite or commit unrelated work.
 2. Verify the repository map and current-stack descriptions against the actual files. Separate implemented features from known defects and intended changes.
-3. Confirm that the product decisions are explicit: Romania/RON, local plus occasional public use, free core operation, sourced catalogue, optional AI, application before academic work, visual redesign later.
+3. Confirm that the product decisions cover Romania and RON, local and occasional public use, free core operation, a sourced catalogue, AI intake with a structured fallback, application-first delivery and a later visual redesign.
 4. Review the architecture contract. Check that each layer has one clear responsibility, dependency direction is understandable, domain rules have no external I/O and the existing folder style is preserved.
 5. Review conventions for naming/types, units/money, product identity, provenance, import failures, compatibility unknowns, safe errors, configuration, tests and handoff reporting.
-6. Review the roadmap against the agreed order. Check that runtime upgrades/CI are Chapter 2, structural refactoring is Chapter 3 and the genetic optimizer is deferred. Security still accompanies relevant earlier features.
+6. Review the roadmap order. Runtime upgrades and CI are Chapter 2, structural refactoring is Chapter 3, and the genetic upgrade solver is Chapter 10. Security accompanies the features that need it.
 7. Correct contradictions, broken links, unsupported claims or missing context in the documentation. Preserve the current setup guide; add clarification instead of rewriting it as if the future app existed.
 8. Verify documentation paths and review the final diff. Run no live source collection, migrations, paid requests or automatic dependency updates for this chapter. Existing application tests are not required for a documentation-only diff.
 9. Update the documentation checkpoint with the chapter outcome. Report files changed, what was verified, any unresolved factual gaps and the next chapter. Stop after Chapter 1.

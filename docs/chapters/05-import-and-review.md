@@ -1,13 +1,26 @@
 # Chapter 5 — Catalogue import, matching, review and refresh
 
-Status: implemented, corrected after an independent review, and re-verified on 2026-11-27; owner review pending. Chapter 6 has not been started.
+Status: implemented and verified on disposable MongoDB. Owner Icecat account verification is pending.
 
 New publication writes a source candidate ID for each imported specification
 it actually supplies. Existing values retain their source links, and approved
 manual corrections continue to identify overrides. Historical values without a
-source link remain unclassified at field level. Catalogue enrichment and a
-backup-and-restore rehearsal against the owner's environment still require
-authoritative source data and access to a disposable database.
+source link remain unclassified at field level.
+
+## Migration and import rehearsal (2026-12-04)
+
+- Backed up all five configured MongoDB collections as BSON Extended JSON and
+  restored them to a disposable database. Compared document hashes, counts,
+  and index counts. A dry run and write migrated one added legacy fixture
+  without changing its price. A second dry run found zero remaining changes.
+  The saved-build documents matched the backup after migration.
+- Verified staging with one live Icecat demo product and three live evoMAG
+  products on the copy. Conflicting identities stayed in review. The Icecat
+  category check now accepts the source's capitalization of `Memory Modules`.
+  The owner account still needs verification with configured credentials.
+- Fixed publication of the first sourced spec onto a component with empty
+  specs. Verified manufacturer staging, explicit approval, publication, and
+  per-field provenance on the copy before applying the catalogue enrichment.
 
 
 ## Review corrections (2026-11-27)

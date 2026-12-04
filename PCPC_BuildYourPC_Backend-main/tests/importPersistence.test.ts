@@ -5,6 +5,7 @@ import ImportCandidateModel, { IImportCandidate } from '../src/models/importCand
 import ComponentModel from '../src/models/component';
 import RetailerOfferModel from '../src/models/retailerOffer';
 import { stageCandidate } from '../src/repositories/importCandidateRepository';
+import { approveCandidate, publishCandidate, stageCandidates } from '../src/services/importService';
 
 // Live persistence/index verification for the Chapter 5 staging model.
 //
@@ -98,6 +99,27 @@ describe('import persistence (disposable database)', () => {
 
         const count = await ImportCandidateModel.countDocuments({ sourceType: 'icecat', sourceProductId: 'MPN-1' });
         assert.equal(count, 1);
+    });
+
+    it('publishes the first sourced spec onto an existing component with empty specs', async (t) => {
+        if (!mongoAvailable) { t.skip('MongoDB unavailable'); return; }
+
+        const identity = { type: 'RAM' as const, brand: 'Example', modelName: 'Legacy RAM', mpn: 'PERSIST-EMPTY-SPECS' };
+        const component = await ComponentModel.create({ ...identity, specs: {}, price: 119.5 });
+        const { candidateIds: [candidateId] } = await stageCandidates([{
+            sourceType: 'manufacturer',
+            sourceProductId: identity.mpn,
+            sourceUrl: 'https://example.com/ram',
+            component: { ...identity, specs: { heightMm: 31.25 } },
+        }]);
+        await approveCandidate(candidateId, { operator: 'test', linkToComponentId: String(component._id) });
+        const result = await publishCandidate(candidateId);
+        const updated = await ComponentModel.findById(component._id).lean();
+
+        assert.equal(result.outcome, 'merged-into-existing');
+        assert.deepEqual(updated?.specs, { heightMm: 31.25 });
+        assert.equal(updated?.price, 119.5);
+        assert.equal(String(updated?.provenance?.specSources?.[0]?.importCandidateId), candidateId);
     });
 
     it('enforces the unique (sourceType, sourceProductId) partial index', async (t) => {
