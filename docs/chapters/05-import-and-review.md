@@ -7,6 +7,10 @@ it actually supplies. Existing values retain their source links, and approved
 manual corrections continue to identify overrides. Historical values without a
 source link remain unclassified at field level.
 
+A published import candidate preserves the source and facts referenced by the
+component. Restaging a changed payload or source for the same product creates
+a distinct reviewable revision. CSV evidence notes are stored with candidates.
+
 ## Migration and import rehearsal (2026-12-04)
 
 - Backed up all five configured MongoDB collections as BSON Extended JSON and

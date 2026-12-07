@@ -25,7 +25,6 @@ export function checkPhysicalFit(parts: ComponentRecord[]): CheckResult[] {
     const [pcCase] = byCategory('Case');
     const [gpu] = byCategory('GPU');
     const [psu] = byCategory('PSU');
-    const [cooler] = byCategory('CPU Cooler');
     const results: CheckResult[] = [];
 
     for (const ram of byCategory('RAM')) {
@@ -34,10 +33,6 @@ export function checkPhysicalFit(parts: ComponentRecord[]): CheckResult[] {
             const socket = normalizeCompatibilityValue(motherboard.specs?.memoryModuleFormat);
             results.push(result('ram-module-format', [ram, motherboard],
                 module && socket ? module === socket : undefined, 'RAM module format'));
-        }
-        if (cooler) {
-            results.push(result('cooler-ram-clearance', [cooler, ram],
-                withinLimit(ram, 'heightMm', cooler, 'maxRamHeightMm'), 'Cooler RAM clearance'));
         }
     }
 

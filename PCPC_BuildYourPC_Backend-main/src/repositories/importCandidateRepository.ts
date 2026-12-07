@@ -56,20 +56,31 @@ function toLeanRecord(document: unknown): ImportCandidateRecord {
 }
 
 // Idempotent staging: repeated imports of the same source product upsert the
-// same record. The payload revision binds an approval to the exact reviewed
-// content: when the payloads or validation change, a previous approval is
-// revoked (review returns to pending) so stale approvals cannot publish new
-// data. Matching-only changes (e.g. after publication of another candidate)
-// keep the review state. publishedRefs always survive for audit/retry.
+// same pending record. Published records are immutable evidence referenced by
+// component specSources. Changed content or sources get a separately reviewed
+// revision, while unpublished approvals are revoked on payload changes.
 export async function stageCandidate(input: StageInput): Promise<ImportCandidateRecord> {
     const payloadRevision = computePayloadRevision(input);
     const existing = await ImportCandidateModel.findOne(
         { sourceType: input.sourceType, sourceProductId: input.sourceProductId }
     ).lean();
 
-    const revisionChanged = Boolean(existing && existing.payloadRevision && existing.payloadRevision !== payloadRevision);
+    if (existing?.review?.state === 'published') {
+        if (existing.payloadRevision === payloadRevision && existing.sourceUrl === input.sourceUrl) {
+            return toLeanRecord(existing);
+        }
+
+        const evidenceRevision = createHash('sha256')
+            .update(JSON.stringify([payloadRevision, input.sourceUrl ?? null]))
+            .digest('hex');
+        return stageCandidate({ ...input, sourceProductId: `${input.sourceProductId}#${evidenceRevision}` });
+    }
+
+    const revisionChanged = Boolean(existing && (
+        (existing.payloadRevision && existing.payloadRevision !== payloadRevision)
+        || existing.sourceUrl !== input.sourceUrl
+    ));
     const wasApproved = existing?.review?.state === 'approved';
-    const wasPublished = existing?.review?.state === 'published';
 
     const update: Record<string, unknown> = {
         $set: {
@@ -83,7 +94,7 @@ export async function stageCandidate(input: StageInput): Promise<ImportCandidate
             payloadRevision,
         },
     };
-    if (revisionChanged && (wasApproved || wasPublished)) {
+    if (revisionChanged && wasApproved) {
         // The reviewed content changed: the operator must look again. Any
         // unresolved conflicts and the review metadata of the previous
         // revision are dropped with it; publishedRefs stay for audit/retry.
@@ -94,8 +105,9 @@ export async function stageCandidate(input: StageInput): Promise<ImportCandidate
         };
     }
 
+    const identity = { sourceType: input.sourceType, sourceProductId: input.sourceProductId };
     const document = await ImportCandidateModel.findOneAndUpdate(
-        { sourceType: input.sourceType, sourceProductId: input.sourceProductId },
+        { ...identity, 'review.state': { $ne: 'published' } },
         {
             ...update,
             // 'review.state' cannot appear in both $set and $setOnInsert; the
@@ -110,7 +122,14 @@ export async function stageCandidate(input: StageInput): Promise<ImportCandidate
                 },
         },
         { new: true, upsert: true }
-    );
+    ).catch(async (error: unknown) => {
+        if ((error as { code?: number }).code === 11000
+            && await ImportCandidateModel.exists({ ...identity, 'review.state': 'published' })) {
+            return null;
+        }
+        throw error;
+    });
+    if (!document) return stageCandidate(input);
     return toRecord(document);
 }
 

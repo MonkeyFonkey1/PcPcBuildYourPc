@@ -122,6 +122,42 @@ describe('import persistence (disposable database)', () => {
         assert.equal(String(updated?.provenance?.specSources?.[0]?.importCandidateId), candidateId);
     });
 
+    it('preserves the published evidence when a later import adds facts to the same part', async (t) => {
+        if (!mongoAvailable) { t.skip('MongoDB unavailable'); return; }
+
+        const identity = { type: 'RAM' as const, brand: 'Example', modelName: 'Revision RAM', mpn: 'PERSIST-SOURCE-REVISIONS' };
+        const record = await ComponentModel.create({ ...identity, specs: {} });
+        const stage = async (sourceUrl: string, specs: Record<string, unknown>) => {
+            const { candidateIds: [id] } = await stageCandidates([{
+                sourceType: 'csv', sourceProductId: identity.mpn, sourceUrl,
+                component: { ...identity, specs },
+            }]);
+            return id;
+        };
+        const originalUrl = 'https://example.com/ram-format';
+        const firstId = await stage(originalUrl, { moduleFormat: 'DIMM' });
+        await approveCandidate(firstId, { operator: 'test', linkToComponentId: String(record._id) });
+        assert.equal((await publishCandidate(firstId)).outcome, 'merged-into-existing');
+
+        const newUrl = 'https://example.com/ram-dimensions';
+        const secondId = await stage(newUrl, { heightMm: 33 });
+        assert.notEqual(secondId, firstId);
+        assert.equal(await stage(newUrl, { heightMm: 33 }), secondId);
+        assert.equal((await ImportCandidateModel.findById(secondId).lean())?.review.state, 'pending');
+        await approveCandidate(secondId, { operator: 'test', linkToComponentId: String(record._id) });
+        assert.equal((await publishCandidate(secondId)).outcome, 'merged-into-existing');
+
+        const first = await ImportCandidateModel.findById(firstId).lean();
+        const updated = await ComponentModel.findById(record._id).lean();
+        assert.equal(first?.sourceUrl, originalUrl);
+        assert.deepEqual(first?.componentPayload?.specs, { moduleFormat: 'DIMM' });
+        assert.equal(first?.review.state, 'published');
+        assert.deepEqual(updated?.provenance?.specSources?.map(source => [source.field, String(source.importCandidateId)]), [
+            ['moduleFormat', firstId],
+            ['heightMm', secondId],
+        ]);
+    });
+
     it('enforces the unique (sourceType, sourceProductId) partial index', async (t) => {
         if (!mongoAvailable) { t.skip('MongoDB unavailable'); return; }
 

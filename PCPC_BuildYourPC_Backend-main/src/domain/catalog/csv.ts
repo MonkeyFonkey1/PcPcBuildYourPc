@@ -136,12 +136,14 @@ export function parseComponentCsv(text: string, options: { sourceType: 'csv' | '
             .filter(Boolean);
 
         const priceText = cell(record, 'priceRon');
+        const notes = cell(record, 'notes');
 
         candidates.push({
             sourceType: options.sourceType,
             sourceProductId: cell(record, 'mpn') || `${category}:${cell(record, 'brand')}:${cell(record, 'modelName')}`,
             sourceUrl: cell(record, 'sourceUrl') || undefined,
-            notes: cell(record, 'notes') || undefined,
+            notes: notes || undefined,
+            sourceEvidence: notes ? { notes } : undefined,
             component: {
                 type: category,
                 brand: cell(record, 'brand'),

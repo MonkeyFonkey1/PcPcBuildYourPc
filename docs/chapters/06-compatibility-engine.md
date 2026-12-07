@@ -14,22 +14,30 @@ concern and are out of scope for the engine.
 
 ## Hardware coverage follow-up
 
-The catalogue accepts RAM module format and height, GPU height, PSU form factor,
-length and connectors, cooler RAM clearance, case clearances and bay sizes, and
-per-slot M.2 protocols and accepted lengths. The engine evaluates those fields
-and allocates M.2 slots and drive bays across the full selection. Missing inputs
-return blocking unknowns for automatic selection. Existing imports may lack
-these fields. Populate them with reviewed specifications, including installed
-BIOS support, through the existing catalogue review workflow.
+The engine checks RAM module format, GPU width and length, PSU form factor,
+length and connectors, case clearances and bay sizes, and per-slot M.2
+protocols and lengths. It allocates slots and drive bays across the full
+selection. Missing critical values for active checks block automatic selection.
+
+D18 defers installed BIOS support and cooler-to-RAM height checks across all
+workflows. Historical firmware and RAM-clearance fields remain valid catalogue
+metadata. CPU socket matching, cooler mounting and cooler-to-case height still
+apply.
+
+On 2026-12-07, eight demo-build components (the 9800X3D, its X870E Tomahawk
+MAX motherboard, three GPUs, two PSUs and one case) gained manufacturer- or
+offer-sourced specification values through the review workflow; see the
+[step-2 enrichment report](../reports/stage1-step2-spec-enrichment.md) for
+fields, provenance and the still-unknown components. The
+[Stage 1 verification](08-automatic-selection.md#stage-1-evidence) records the
+subsequent catalogue corrections and evidence repair.
 
 On 2026-12-04, the catalogue gained 60 manufacturer-sourced values across
 31 existing components. The batch filled missing memory formats and heights,
 M.2 slot specifications, GPU dimensions and power connectors, PSU dimensions
 and connectors, case PSU fit, and cooler mounting and height. Each new value
-has a source-candidate reference. All eight motherboards still require evidence
-of the BIOS firmware installed on the actual hardware. Some GPU clearances,
-cooler RAM clearances, and configuration-dependent storage fit inputs are
-also still unknown.
+has a source-candidate reference. Some GPU clearances and
+configuration-dependent storage fit inputs are still unknown.
 
 ## Review corrections
 
@@ -44,12 +52,7 @@ also still unknown.
 - `capacityGb` is total RAM kit capacity. `moduleCount` is checked separately.
   M.2 SATA drives require slot protocol data and report a blocking unknown on
   the current catalogue. Known PSU connector inventories count each plug.
-- The optional motherboard field `biosSupportedCpuModels` represents a
-  complete list of catalogue CPU model names supported by the firmware known
-  to be installed. Existing importers do not populate it. With matching
-  sockets and no confirmed firmware support, the engine warns in manual
-  builds and blocks automatic generation under D14. A generic CPU support
-  list for the motherboard or chipset is insufficient for this field.
+- Firmware and memory-height checks in the historical notes below reflect earlier checkpoints. See D18 for the active policy.
 
 Review verification: 94 focused tests passed and the backend TypeScript build
 passed. The full backend run passed 23 of 25 test files. The app and server

@@ -1,0 +1,362 @@
+{
+  "verifiedAt": "2026-12-07T13:08:27.560Z",
+  "offerFreshnessHours": 48,
+  "expectedGrandTotalBani": 1614991,
+  "components": [
+    {
+      "_id": "6b1171167c8b3f607c9cd6e4",
+      "type": "Motherboard",
+      "brand": "Amd",
+      "modelName": "Placa de baza MSI MAG X870E TOMAHAWK MAX WIFI , AMD X870E , AM5 , ATX , DDR5",
+      "mpn": "7E59-018R",
+      "specs": {
+        "memoryModuleFormat": "DIMM",
+        "socket": "AM5",
+        "chipset": "X870E",
+        "formFactor": "ATX",
+        "memoryType": "DDR5",
+        "memorySlots": 4,
+        "maxMemoryGb": 256,
+        "sataPorts": 4,
+        "gpuSlots": [
+          "PCIe 5.0 x16",
+          "PCIe 4.0 x16 (x4)",
+          "PCIe 3.0 x16"
+        ],
+        "m2Slots": [
+          {
+            "protocols": [
+              "NVMe"
+            ],
+            "lengthsMm": [
+              80,
+              110
+            ]
+          },
+          {
+            "protocols": [
+              "NVMe"
+            ],
+            "lengthsMm": [
+              60,
+              80
+            ]
+          },
+          {
+            "protocols": [
+              "NVMe"
+            ],
+            "lengthsMm": [
+              60,
+              80
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd66c",
+      "type": "CPU",
+      "brand": "Amd",
+      "modelName": "Procesor AMD Ryzen 7 9800X3D 4.7GHz, 96MB, 120W, AM5 (Box)",
+      "mpn": "100-100001084WOF",
+      "specs": {
+        "socket": "AM5",
+        "cores": 8,
+        "threads": 16,
+        "baseClockMhz": 4700,
+        "boostClockMhz": 5200,
+        "tdpWatts": 120,
+        "integratedGpu": true,
+        "memoryTypes": [
+          "DDR5"
+        ]
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd774",
+      "type": "RAM",
+      "brand": "Amd",
+      "modelName": "Memorii G.Skill Flare X5 AMD EXPO , 16GB (2x8GB) , DDR5-6000 MHz , CL30 , Dual Channel",
+      "mpn": "F5-6000J3038F8GH2-FX5",
+      "specs": {
+        "heightMm": 33,
+        "memoryType": "DDR5",
+        "capacityGb": 16,
+        "moduleCount": 2,
+        "moduleFormat": "DIMM"
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd6d8",
+      "type": "GPU",
+      "brand": "Amd",
+      "modelName": "Placa video SAPPHIRE NITRO+ AMD Radeon RX 9070 , 16GB , GDDR6 , 256-bit",
+      "mpn": "11349-01-20G",
+      "specs": {
+        "gpuChipset": "AMD Radeon RX 9070",
+        "vramGb": 16,
+        "vramType": "GDDR6",
+        "lengthMm": 331,
+        "tdpWatts": 245,
+        "powerConnectors": [
+          "12V-2x6"
+        ],
+        "heightMm": 129
+      }
+    },
+    {
+      "_id": "6b16afbbd413edad0f20c6d1",
+      "type": "Storage",
+      "brand": "Kingston",
+      "modelName": "Kingston NV3 1TB PCIe 4.0 NVMe M.2 2280",
+      "mpn": "SNV3S/1000G",
+      "specs": {
+        "interface": "NVMe PCIe 4.0 x4",
+        "formFactor": "M.2 2280",
+        "lengthMm": 80,
+        "capacityGb": 1000
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd7a4",
+      "type": "PSU",
+      "brand": "Corsair",
+      "modelName": "Sursa Corsair RM850x, 80+ Gold, 850W (Negru)",
+      "mpn": "CP-9020270-EU",
+      "specs": {
+        "formFactor": "ATX",
+        "lengthMm": 160,
+        "connectors": [
+          "PCIe 6+2-pin",
+          "PCIe 6+2-pin",
+          "PCIe 6+2-pin",
+          "12V-2x6"
+        ],
+        "wattage": 850,
+        "efficiencyCertification": "80 PLUS Gold",
+        "modular": true
+      }
+    },
+    {
+      "_id": "6b16afbbd413edad0f20c6ef",
+      "type": "Case",
+      "brand": "Fractal Design",
+      "modelName": "Fractal Design North XL Charcoal Black Mesh",
+      "mpn": "CAFDNOR1X01",
+      "specs": {
+        "formFactor": "ATX",
+        "maxGpuLengthMm": 413,
+        "maxGpuHeightMm": 192,
+        "maxCpuCoolerHeightMm": 185,
+        "maxPsuLengthMm": 175,
+        "psuFormFactors": [
+          "ATX"
+        ]
+      }
+    },
+    {
+      "_id": "6b1171177c8b3f607c9cd8e8",
+      "type": "CPU Cooler",
+      "brand": "be quiet!",
+      "modelName": "Cooler procesor be quiet! PURE ROCK 3 LX, BK040, Negru",
+      "mpn": "CPBQBK040",
+      "specs": {
+        "coolerHeightMm": 154,
+        "socketSupport": [
+          "LGA1851",
+          "LGA1700",
+          "LGA1200",
+          "LGA1150",
+          "LGA1151",
+          "LGA1155",
+          "AM5",
+          "AM4"
+        ]
+      }
+    },
+    {
+      "_id": "6b1171177c8b3f607c9cd948",
+      "type": "Case Fan",
+      "brand": "Arctic",
+      "modelName": "Ventilator Arctic P12 Pro Reverse A-RGB , 120 mm PWM , 500 - 3000 rpm , 3 Pack , Negru",
+      "mpn": "ACFAN00333A",
+      "specs": {
+        "fanSizeMm": 120
+      }
+    }
+  ],
+  "offers": [
+    {
+      "_id": "6b1171167c8b3f607c9cd6ea",
+      "componentId": "6b1171167c8b3f607c9cd6e4",
+      "retailer": "evomag",
+      "retailerProductId": "msi-placa-de-baza-msi-mag-x870e-tomahawk-max-wifi-amd-x870e-am5-atx-ddr5-4301839.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/msi-placa-de-baza-msi-mag-x870e-tomahawk-max-wifi-amd-x870e-am5-atx-ddr5-4301839.html",
+      "price": {
+        "amountBani": 224199,
+        "currency": "RON",
+        "_id": "6b16afbbd413edad0f20c726"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b1171167c8b3f607c9cd6e9",
+        "lastAttemptAt": "2026-12-07T13:08:11.945Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:11.945Z"
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd672",
+      "componentId": "6b1171167c8b3f607c9cd66c",
+      "retailer": "evomag",
+      "retailerProductId": "amd-procesor-amd-ryzen-7-9800x3d-4.7ghz-96mb-120w-am5-box-4189539.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-7-9800x3d-4.7ghz-96mb-120w-am5-box-4189539.html",
+      "price": {
+        "amountBani": 220999,
+        "currency": "RON",
+        "_id": "6b16afbdd413edad0f20c729"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b1171167c8b3f607c9cd671",
+        "lastAttemptAt": "2026-12-07T13:08:13.528Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:13.528Z"
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd77a",
+      "componentId": "6b1171167c8b3f607c9cd774",
+      "retailer": "evomag",
+      "retailerProductId": "g.skill-memorii-g.skill-flare-x5-amd-expo-16gb-2x8gb-ddr5-6000-mhz-cl30-dual-channel-4299020.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-memorii/g.skill-memorii-g.skill-flare-x5-amd-expo-16gb-2x8gb-ddr5-6000-mhz-cl30-dual-channel-4299020.html",
+      "price": {
+        "amountBani": 187999,
+        "currency": "RON",
+        "_id": "6b16afbfd413edad0f20c72c"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b1171167c8b3f607c9cd779",
+        "lastAttemptAt": "2026-12-07T13:08:15.429Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:15.429Z"
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd6de",
+      "componentId": "6b1171167c8b3f607c9cd6d8",
+      "retailer": "evomag",
+      "retailerProductId": "sapphire-placa-video-sapphire-nitro-amd-radeon-rx-9070-16gb-gddr6-256-bit-4215157.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-placi-video/sapphire-placa-video-sapphire-nitro-amd-radeon-rx-9070-16gb-gddr6-256-bit-4215157.html",
+      "price": {
+        "amountBani": 689999,
+        "currency": "RON",
+        "_id": "6b16afc1d413edad0f20c72f"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b1171167c8b3f607c9cd6dd",
+        "lastAttemptAt": "2026-12-07T13:08:17.377Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:17.377Z"
+      }
+    },
+    {
+      "_id": "6b16afbbd413edad0f20c6e4",
+      "componentId": "6b16afbbd413edad0f20c6d1",
+      "retailer": "evomag",
+      "retailerProductId": "kingston-ssd-kingston-nv3-1tb-pci-express-4.0-x4-m.2-2280-4177669.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/kingston-ssd-kingston-nv3-1tb-pci-express-4.0-x4-m.2-2280-4177669.html",
+      "price": {
+        "amountBani": 77999,
+        "currency": "RON",
+        "_id": "6b16afc2d413edad0f20c732"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b16afbbd413edad0f20c6e3",
+        "lastAttemptAt": "2026-12-07T13:08:18.976Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:18.976Z"
+      }
+    },
+    {
+      "_id": "6b1171167c8b3f607c9cd7aa",
+      "componentId": "6b1171167c8b3f607c9cd7a4",
+      "retailer": "evomag",
+      "retailerProductId": "corsair-sursa-corsair-rm850x-80-gold-850w-negru-4205153.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-surse-de-alimentare-pc/corsair-sursa-corsair-rm850x-80-gold-850w-negru-4205153.html",
+      "price": {
+        "amountBani": 78499,
+        "currency": "RON",
+        "_id": "6b16afc4d413edad0f20c735"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b1171167c8b3f607c9cd7a9",
+        "lastAttemptAt": "2026-12-07T13:08:20.928Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:20.928Z"
+      }
+    },
+    {
+      "_id": "6b16afbbd413edad0f20c702",
+      "componentId": "6b16afbbd413edad0f20c6ef",
+      "retailer": "evomag",
+      "retailerProductId": "fractal-design-carcasa-fractal-design-north-xl-solid-middle-tower-fara-sursa-atx-e-atx-negru-4149667.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-carcase/fractal-design-carcasa-fractal-design-north-xl-solid-middle-tower-fara-sursa-atx-e-atx-negru-4149667.html",
+      "price": {
+        "amountBani": 98699,
+        "currency": "RON",
+        "_id": "6b16afc6d413edad0f20c738"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b16afbbd413edad0f20c701",
+        "lastAttemptAt": "2026-12-07T13:08:22.496Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:22.496Z"
+      }
+    },
+    {
+      "_id": "6b1171177c8b3f607c9cd8ee",
+      "componentId": "6b1171177c8b3f607c9cd8e8",
+      "retailer": "evomag",
+      "retailerProductId": "be-quiet-cooler-procesor-be-quiet-pure-rock-3-lx-bk040-negru-4213728.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-coolere-coolere-cpu/be-quiet-cooler-procesor-be-quiet-pure-rock-3-lx-bk040-negru-4213728.html",
+      "price": {
+        "amountBani": 20899,
+        "currency": "RON",
+        "_id": "6b16afc8d413edad0f20c73b"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b1171177c8b3f607c9cd8ed",
+        "lastAttemptAt": "2026-12-07T13:08:24.450Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:24.450Z"
+      }
+    },
+    {
+      "_id": "6b1171177c8b3f607c9cd94e",
+      "componentId": "6b1171177c8b3f607c9cd948",
+      "retailer": "evomag",
+      "retailerProductId": "arctic-ventilator-arctic-p12-pro-reverse-a-rgb-120-mm-pwm-500-3000-rpm-3-pack-negru-4306860.html",
+      "url": "https://www.evomag.ro/componente-pc-gaming-coolere-ventilatoare/arctic-ventilator-arctic-p12-pro-reverse-a-rgb-120-mm-pwm-500-3000-rpm-3-pack-negru-4306860.html",
+      "price": {
+        "amountBani": 15699,
+        "currency": "RON",
+        "_id": "6b16afcad413edad0f20c73e"
+      },
+      "availability": "in_stock",
+      "collectionState": {
+        "_id": "6b1171177c8b3f607c9cd94d",
+        "lastAttemptAt": "2026-12-07T13:08:26.052Z",
+        "lastOutcome": "success",
+        "lastSuccessfulCheckAt": "2026-12-07T13:08:26.052Z"
+      }
+    }
+  ]
+}

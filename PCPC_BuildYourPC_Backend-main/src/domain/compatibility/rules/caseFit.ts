@@ -16,9 +16,8 @@ const FORM_FACTOR_RANK: Record<string, number> = {
 };
 
 // Motherboard form factor vs supported case form factor, and GPU length vs
-// the case clearance. Missing dimensions are explicit unknowns. GPU height
-// and CPU cooler height are not checked yet: the Chapter 4 spec model has no
-// GPU-height or case GPU-clearance field (see docs/chapters/06-compatibility-engine.md).
+// the case clearance. GPU height and cooler height are evaluated separately
+// by the physical fit and cooler rules.
 export function checkCaseFit(components: ComponentRecord[]): CheckResult[] {
     const motherboard = components.find(component => canonicalCategory(component.type) === 'Motherboard');
     const pcCase = components.find(component => canonicalCategory(component.type) === 'Case');

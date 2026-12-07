@@ -726,7 +726,7 @@ describe('Chapter 6 review regressions', () => {
         assert.ok(summary.builds.every(draft => draft.issues.length === 0));
     });
 
-    it('exposes an unknown BIOS warning in the manual validation response', async () => {
+    it('validates matching sockets without requiring BIOS evidence', async () => {
         const session = makeSession();
         session.builds[0].components = [board, installed];
         patch(sessionBuildRepository, 'findSession', async () => session);
@@ -749,11 +749,11 @@ describe('Chapter 6 review regressions', () => {
         );
 
         assert.equal(status, 200);
-        assert.match(body?.message ?? '', /unverified/);
-        assert.match(body?.warnings[0] ?? '', /installed BIOS support/);
+        assert.match(body?.message ?? '', /fully compatible/);
+        assert.deepEqual(body?.warnings, []);
     });
 
-    it('rejects an incompatible direct save and lets a BIOS warning through', async () => {
+    it('rejects a socket mismatch and saves matching sockets without BIOS evidence', async () => {
         let saves = 0;
         patch(sessionBuildRepository, 'findSession', async () => makeSession());
         patch(componentRepository, 'findByExactModelNames', async () => [board, installed, incompatible]);
@@ -777,7 +777,7 @@ describe('Chapter 6 review regressions', () => {
             ...input, components: [reference(board), reference(installed)],
         });
         assert.equal(saves, 1);
-        assert.match(saved.warnings[0], /installed BIOS support/);
+        assert.deepEqual(saved.warnings, []);
     });
 });
 

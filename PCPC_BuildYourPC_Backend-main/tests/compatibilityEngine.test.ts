@@ -92,9 +92,8 @@ describe('compatibility engine', () => {
     it('reports compatible when the sockets match regardless of casing', () => {
         const report = checkBuild([cpu('Ryzen 7 9700X', 'AM5'), motherboard('Board X', 'am5')]);
 
-        assert.equal(report.overall, 'unknown');
-        assert.equal(report.results.length, 2);
-        assert.equal(resultFor(report, 'cpu-bios')[0].blocking, true);
+        assert.equal(report.overall, 'compatible');
+        assert.equal(report.results.length, 1);
         assert.equal(report.results[0].rule, 'cpu-socket');
         assert.equal(report.results[0].blocking, false);
         assert.deepEqual(report.results[0].involved, ['Ryzen 7 9700X', 'Board X']);
@@ -616,7 +615,6 @@ describe('compatibility engine full build', () => {
         assert.equal(report.overall, 'compatible');
         const expectedRules = [
             'cpu-socket',
-            'cpu-bios',
             'ram-memory-type',
             'ram-capacity',
             'ram-module-count',
@@ -628,7 +626,6 @@ describe('compatibility engine full build', () => {
             'psu-case-length',
             'psu-case-form-factor',
             'psu-connectors',
-            'cooler-ram-clearance',
             'psu-wattage',
             'cooler-socket',
             'cooler-height',
@@ -700,11 +697,21 @@ describe('compatibility engine PSU and cooler filtering', () => {
 });
 
 describe('Chapter 6 review regressions', () => {
-    it('rejects a matching socket when the installed BIOS does not support the CPU', () => {
+    it('keeps BIOS metadata outside automatic and manual socket checks', () => {
         const report = checkBuild([cpu('Ryzen 5 9600X', 'AM5'), fullMotherboard()]);
 
         assert.equal(resultFor(report, 'cpu-socket')[0].status, 'compatible');
-        assert.equal(resultFor(report, 'cpu-bios')[0].status, 'incompatible');
+        assert.deepEqual(resultFor(report, 'cpu-bios'), []);
+        assert.equal(report.overall, 'compatible');
+    });
+
+    it('keeps cooler RAM clearance outside compatibility checks', () => {
+        const report = checkBuild([
+            cooler('Tower Cooler', { maxRamHeightMm: 30 }),
+            ram('Tall kit', { heightMm: 55 }),
+        ]);
+
+        assert.deepEqual(resultFor(report, 'cooler-ram-clearance'), []);
     });
 
     it('counts an imported 2 x 16 GB kit as 32 GB', () => {

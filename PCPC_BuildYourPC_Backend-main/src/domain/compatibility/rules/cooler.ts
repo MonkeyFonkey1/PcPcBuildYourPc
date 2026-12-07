@@ -4,11 +4,8 @@ import { getComponentSocket, getSocketSupport, getSpecNumber } from '../componen
 import { ComponentRecord } from '../componentRecord';
 import { CheckResult } from '../results';
 
-// CPU cooler socket support and cooler height vs the case clearance. This
-// coverage does not exist in either legacy checker; it is written fresh for
-// the engine. RAM clearance is not checked yet: neither the cooler nor the
-// case spec model defines a normalized RAM-clearance field (documented gap,
-// see docs/chapters/06-compatibility-engine.md).
+// CPU cooler socket support and cooler height vs the case clearance.
+// Cooler-to-RAM height is deferred under D18.
 export function checkCooler(components: ComponentRecord[]): CheckResult[] {
     const cooler = components.find(component => canonicalCategory(component.type) === 'CPU Cooler');
     if (!cooler) return [];

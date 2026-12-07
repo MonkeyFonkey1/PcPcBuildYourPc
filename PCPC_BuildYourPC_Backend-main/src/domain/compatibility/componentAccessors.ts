@@ -88,7 +88,7 @@ export function getComponentFormFactor(component: ComponentLike | null | undefin
 // Keep old cached decisions from matching after a compatibility rule change.
 export function buildCompatibilityCacheKey(type: string, components: ComponentRecord[]) {
     return {
-        engineVersion: 2,
+        engineVersion: 3,
         type,
         build: JSON.stringify(components.map(({ type, modelName, socket, specs }) =>
             ({ type, modelName, socket, specs })

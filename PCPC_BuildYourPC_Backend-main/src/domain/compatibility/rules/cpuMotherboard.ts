@@ -1,12 +1,11 @@
 import { canonicalCategory } from '../../catalog/categorySpecs';
 import { ruleBlocksOnUnknown } from '../blockingRules';
-import { getComponentSocket, normalizeCompatibilityValue } from '../componentAccessors';
+import { getComponentSocket } from '../componentAccessors';
 import { ComponentRecord } from '../componentRecord';
 import { CheckResult } from '../results';
 
 export const CPU_SOCKET_RULE = 'cpu-socket';
 
-// Evaluate firmware support once the sockets are known to match.
 export function checkCpuMotherboard(components: ComponentRecord[]): CheckResult[] {
     const cpu = components.find(component => canonicalCategory(component.type) === 'CPU');
     const motherboard = components.find(component => canonicalCategory(component.type) === 'Motherboard');
@@ -41,27 +40,11 @@ export function checkCpuMotherboard(components: ComponentRecord[]): CheckResult[
         }];
     }
 
-    const support: unknown = motherboard.specs?.biosSupportedCpuModels;
-    const knownSupport = Array.isArray(support) && support.length > 0
-        && support.every(model => normalizeCompatibilityValue(model) !== undefined);
-    const supportsCpu = knownSupport && support.some(model =>
-        normalizeCompatibilityValue(model) === normalizeCompatibilityValue(cpu.modelName));
-    const involved = [cpu.modelName, motherboard.modelName];
-    const biosResult: CheckResult = {
-        rule: 'cpu-bios',
-        status: knownSupport ? (supportsCpu ? 'compatible' : 'incompatible') : 'unknown',
-        blocking: !knownSupport && ruleBlocksOnUnknown('cpu-bios'),
-        explanation: knownSupport
-            ? `The installed BIOS on Motherboard (${motherboard.modelName}) ${supportsCpu ? 'supports' : 'does not list support for'} CPU (${cpu.modelName}).`
-            : `The installed BIOS support for CPU (${cpu.modelName}) on Motherboard (${motherboard.modelName}) is unknown.`,
-        involved,
-    };
-
     return [{
         rule: CPU_SOCKET_RULE,
         status: 'compatible',
         blocking: false,
         explanation: `CPU (${cpu.modelName}) socket ${cpuSocket} is supported by Motherboard (${motherboard.modelName}).`,
-        involved,
-    }, biosResult];
+        involved: [cpu.modelName, motherboard.modelName],
+    }];
 }
