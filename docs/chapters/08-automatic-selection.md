@@ -96,16 +96,45 @@ deferred under D18. GPU fit and the other active rules still apply.
 
 ## Stage 2 — Build the pure optimizer
 
-- Define the normalized contract: catalogue snapshot, eligible offers,
-  budget, requirements and constraints in. Ranked build candidates and their
-  evidence out. Keep MongoDB, HTTP and provider calls outside the domain.
-- Implement deterministic, budget-bounded search with backtracking and stable
-  tie-breaking. Compare results with exhaustive enumeration on small test
-  catalogues. Distinguish an exhausted search that found no feasible build
-  from a search that stopped at a limit.
-- Use evidence for scores. Unsupported performance or comfort claims stay
-  unknown. Test feasible and impossible budgets, missing evidence, blocking
-  compatibility results, search limits and equal-score ordering.
+The optimizer consumes a normalized catalogue snapshot, eligible offers,
+non-empty structured requirements, and a budget in integer RON bani. It
+returns ranked component and offer IDs, exact totals and price-based reasons.
+See the [contract](../../PCPC_BuildYourPC_Backend-main/src/domain/builds/optimizerContract.ts)
+and [search](../../PCPC_BuildYourPC_Backend-main/src/domain/builds/optimizer.ts).
+
+### Stage 2 evidence
+
+Verified on 2026-12-07. The backend suite passed **354 tests across 73
+suites**, with zero failures and zero skips. `npx tsc --noEmit` passed.
+
+The [optimizer fixture test](../../PCPC_BuildYourPC_Backend-main/tests/optimizerStage1Fixture.test.ts)
+replays the nine-part Stage 1 catalogue and offer checks at
+`2026-12-07T13:08:27.560Z`, the recorded verification time. It uses the shared
+freshness policy and the snapshot’s real stock and currency fields.
+
+| Scenario | Verified outcome |
+| --- | --- |
+| Budget **1 614 991 bani** | One complete build using all nine recorded offers, total **1 614 991 bani** |
+| Budget **1 614 990 bani** | `no-feasible-build` after the search completes |
+| Empty requirements or two locks in one category | `OptimizerInputError` before search |
+| Legacy case category in the catalogue | `PC Case` resolves to the canonical `Case` requirement |
+| Alias in requirements or a missing or padded ID | `OptimizerInputError` before search |
+| Equal totals with shuffled catalogue and offers | Same ordered results, including distinct IDs that compare equal under locale collation |
+| Catalogue larger than the default node allowance | `limit-reached` with at most five ranked feasible builds found so far |
+
+The search selects one part per requested category and uses the cheapest
+eligible offer for each part. Offers and equal-price builds use a strict ID
+ordering. A cheapest-remaining-parts bound prunes over-budget branches.
+The shared engine rejects incompatible branches and rejects blocking unknowns
+on complete builds under D14 and D18. The search matches exhaustive
+enumeration on the small test catalogue.
+
+The default limit is **25 000 attempted part selections**. The search retains
+only the best **five** candidates by default and counts the feasible builds
+it found separately for the ranking explanation. Both defaults can be
+overridden by a trusted caller. Stage 3 owns the required categories for a
+complete PC, freshness checks against current offers, and the limits used by
+the API. Detailed workload scoring and per-part swaps remain Stage 4 work.
 
 ## Stage 3 — Switch the service and API
 
