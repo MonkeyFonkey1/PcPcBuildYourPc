@@ -4,11 +4,12 @@ import styles from "./CustomButton.module.css";
 interface ButtonProps {
     text: string;
     onClick?: () => void;
+    disabled?: boolean;
 }
 
-const CustomButton: React.FC<ButtonProps> = ({ text, onClick }) => {
+const CustomButton: React.FC<ButtonProps> = ({ text, onClick, disabled }) => {
     return (
-        <button className={styles.button} onClick={onClick}>
+        <button className={styles.button} onClick={onClick} disabled={disabled}>
             {text}
         </button>
     );

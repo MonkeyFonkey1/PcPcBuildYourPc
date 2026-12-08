@@ -94,3 +94,106 @@ p {
     color: #fff;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.4);
   }
+
+  .fieldLabel {
+    font-size: 1rem;
+    margin-bottom: 0;
+    text-align: left;
+    color: #ccc;
+  }
+
+  .select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    background: #fff;
+  }
+
+  .checkboxRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-start;
+  }
+
+  .checkboxLabel {
+    font-size: 1rem;
+    color: #ccc;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #1e1e2f;
+    border: 1px solid #444;
+    border-radius: 16px;
+    padding: 4px 10px;
+    font-size: 0.95rem;
+    color: #fff;
+  }
+
+  .chipRemove {
+    background: none;
+    border: none;
+    color: #f66;
+    font-size: 1rem;
+    cursor: pointer;
+    padding: 0 2px;
+  }
+
+  .partActions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .linkButton {
+    background: none;
+    border: 1px solid #555;
+    border-radius: 6px;
+    color: #9ecbff;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 2px 8px;
+  }
+
+  .linkButton:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .swapList {
+    list-style: none;
+    padding: 0;
+    text-align: left;
+  }
+
+  .swapList li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .swapRow {
+    border-bottom: 1px solid #444;
+    padding-bottom: 8px;
+  }
+
+  .swapNote {
+    font-size: 1rem;
+    color: #ffd27f;
+  }
+
+  .evidenceHeading {
+    font-size: 1rem;
+    color: #9ecbff;
+    margin-bottom: 5px;
+  }

@@ -15,8 +15,6 @@ describe('parseConfig', () => {
 
         assert.equal(config.port, 3000);
         assert.deepEqual(config.frontendOrigins, ['http://localhost:5173']);
-        assert.equal(config.openaiApiKey, undefined);
-        assert.equal(config.openaiModel, 'gpt-3.5-turbo');
         assert.equal(config.mongoUri, undefined);
     });
 
@@ -25,8 +23,6 @@ describe('parseConfig', () => {
             PORT: '3100',
             FRONTEND_ORIGIN: 'https://pcpc.example.com, http://localhost:5173',
             MONGO_URI: 'mongodb://127.0.0.1:27017/test',
-            OPENAI_API_KEY: ' test-key ',
-            OPENAI_MODEL: 'gpt-4o-mini',
         });
 
         assert.equal(config.port, 3100);
@@ -35,8 +31,6 @@ describe('parseConfig', () => {
             'http://localhost:5173',
         ]);
         assert.equal(config.mongoUri, 'mongodb://127.0.0.1:27017/test');
-        assert.equal(config.openaiApiKey, 'test-key');
-        assert.equal(config.openaiModel, 'gpt-4o-mini');
     });
 
     it('rejects a malformed port with a clear error', () => {

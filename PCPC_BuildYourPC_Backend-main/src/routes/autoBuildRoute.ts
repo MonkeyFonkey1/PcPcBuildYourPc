@@ -1,8 +1,17 @@
 import express from 'express';
-import { generateAutomaticBuild } from '../controllers/autoBuildController';
+import { previewSwaps, saveSelectedBuild, selectAutomaticBuild } from '../controllers/autoSelectController';
 
 const router = express.Router();
 
-router.post('/automatic-build', generateAutomaticBuild);
+// Deterministic automatic selection (Chapter 8 stage 3, D16). Returns ranked
+// candidates without saving anything.
+router.post('/select', selectAutomaticBuild);
+
+// Stage 4 prompt 3: alternatives for one part of a quoted candidate, each
+// with a fresh signed quote. Pure preview — nothing is saved.
+router.post('/preview-swaps', previewSwaps);
+
+// Saves the candidate the user picked, after server-side revalidation.
+router.post('/save', saveSelectedBuild);
 
 export default router;

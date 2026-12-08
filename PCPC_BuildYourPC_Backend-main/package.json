@@ -31,7 +31,6 @@
     "joi": "^17.13.9",
     "mongoose": "^8.24.11",
     "node-cron": "^4.6.0",
-    "openai": "^4.104.0",
     "uuid": "^11.1.1"
   },
   "devDependencies": {

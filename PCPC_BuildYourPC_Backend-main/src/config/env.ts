@@ -6,8 +6,6 @@ export interface AppConfig {
     port: number;
     frontendOrigins: string[];
     mongoUri?: string;
-    openaiApiKey?: string;
-    openaiModel: string;
     // Chapter 5 import/refresh settings. Everything is optional with safe
     // defaults; live jobs stay disabled until explicitly enabled.
     importJobsEnabled: boolean;
@@ -32,7 +30,6 @@ export class ConfigurationError extends Error {
 
 const DEFAULT_PORT = 3000;
 const DEFAULT_FRONTEND_ORIGIN = 'http://localhost:5173';
-const DEFAULT_OPENAI_MODEL = 'gpt-3.5-turbo';
 const DEFAULT_OFFER_FRESHNESS_HOURS = 48;
 const DEFAULT_OFFER_REFRESH_CRON = '5 * * * *';
 const DEFAULT_OFFER_REFRESH_DELAY_MS = 1500;
@@ -184,8 +181,6 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
         port: parsePort(env.PORT),
         frontendOrigins: parseFrontendOrigins(env.FRONTEND_ORIGIN),
         mongoUri: parseMongoUri(env.MONGO_URI),
-        openaiApiKey: env.OPENAI_API_KEY?.trim() || undefined,
-        openaiModel: env.OPENAI_MODEL?.trim() || DEFAULT_OPENAI_MODEL,
         importJobsEnabled: parseBooleanFlag(env.IMPORT_JOBS_ENABLED, 'IMPORT_JOBS_ENABLED'),
         offerFreshnessHours: parsePositiveInt(env.OFFER_FRESHNESS_HOURS, 'OFFER_FRESHNESS_HOURS', DEFAULT_OFFER_FRESHNESS_HOURS),
         offerRefreshCron: parseCronExpression(env.OFFER_REFRESH_CRON, 'OFFER_REFRESH_CRON', DEFAULT_OFFER_REFRESH_CRON),

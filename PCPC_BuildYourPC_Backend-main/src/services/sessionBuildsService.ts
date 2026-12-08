@@ -11,13 +11,16 @@ import { evaluateOfferFreshness } from '../domain/catalog/offerFreshness';
 import { checkBuild, isMultiComponentCategory } from '../domain/compatibility/engine';
 import { BuildCompatibilityReport } from '../domain/compatibility/results';
 import { ComponentRecord } from '../domain/compatibility/componentRecord';
-import { BadRequestError, CompatibilityIssuesError, NotFoundError, ValidationError } from '../errors/applicationErrors';
+import { ApplicationError, BadRequestError, CompatibilityIssuesError, NotFoundError, ValidationError } from '../errors/applicationErrors';
 import { sessionBuildSchema } from '../schemas/sesionBuildSchema';
 import { getConfig } from '../config/env';
 import * as componentRepository from '../repositories/componentRepository';
 import * as sessionBuildRepository from '../repositories/sessionBuildRepository';
 import * as retailerOfferRepository from '../repositories/retailerOfferRepository';
 import { BuildRecord, SessionRecord } from '../repositories/sessionBuildRepository';
+// Server-owned complete-PC categories shared with the selection workflow
+// (autoSelectService has no dependency on this module, so no cycle).
+import { COMPLETE_PC_CATEGORIES, isSelectableComponent } from './autoSelectService';
 
 export interface SaveBuildInput {
     sessionId?: string;
@@ -30,6 +33,10 @@ export interface SaveBuildInput {
 }
 
 const BUILD_TTL_MS = 24 * 60 * 60 * 1000;
+
+function isNonEmptyTrimmedId(value: unknown): value is string {
+    return typeof value === 'string' && value.length > 0 && value === value.trim();
+}
 
 // Creates an empty session owned by the server. A fresh visitor can start a
 // manual build without supplying anything; the id is always server-generated.
@@ -404,6 +411,247 @@ export async function createOrUpdateBuild(
         unavailableComponents: unavailable,
         missingCategories: missingCategories(resolved),
     };
+}
+
+// Saving the user's selected automatic candidate (Chapter 8 stage 3). Unlike
+// manual drafts, this path is strict: the selected component and offer
+// references are locked (never substituted by a cheaper offer or a legacy
+// price), offers must be fresh and in stock, blocking unknowns are rejected
+// under D14/D18, and totals are recomputed from the reloaded offers only.
+// A price that moved since the recommendation produces an explicit
+// price-change response. The controller signs a new quote with the updated
+// line prices. Rejected attempts write nothing.
+export interface SaveSelectedCandidateInput {
+    sessionId: string;
+    buildId: string;
+    createSession: boolean;
+    // Original budget the recommendation was searched under (integer bani).
+    budgetBani: number;
+    // Stage 4 requirements bound at selection time and carried inside the
+    // signed quote. The locked parts are re-verified against the selection on
+    // save; profile and priorities ride along for later ranking stages.
+    requirements?: {
+        profile?: string;
+        priorities?: string[];
+        lockedComponentIds?: string[];
+    };
+    components: { componentId: string; offerId: string; priceBani: number }[];
+}
+
+export interface SelectedPriceChange {
+    componentId: string;
+    offerId: string;
+    expectedPriceBani: number;
+    currentPriceBani: number;
+}
+
+export type SaveSelectedCandidateResult =
+    | { status: 'saved'; sessionId: string; buildId: string; totalBani: number }
+    | { status: 'price-changed'; changes: SelectedPriceChange[]; totalBani: number; message: string };
+
+function rejectSelectedBuild(reasons: string[]): never {
+    throw new BadRequestError('Selected build cannot be saved', { reasons });
+}
+
+export async function saveSelectedCandidate(
+    input: SaveSelectedCandidateInput,
+    options: { now?: Date } = {},
+): Promise<SaveSelectedCandidateResult> {
+    const reasons: string[] = [];
+    if (!input || !Number.isSafeInteger(input.budgetBani) || input.budgetBani <= 0) {
+        reasons.push('budgetBani must be a positive integer number of bani');
+    }
+    const references = input?.components;
+    if (!Array.isArray(references) || references.length !== COMPLETE_PC_CATEGORIES.length) {
+        reasons.push('the selection must contain one component per required category');
+    }
+    if (reasons.length > 0) rejectSelectedBuild(reasons);
+
+    const seenComponentIds = new Set<string>();
+    const seenOfferIds = new Set<string>();
+    for (const [index, reference] of references!.entries()) {
+        const label = `components[${index}]`;
+        if (!reference || typeof reference !== 'object') {
+            reasons.push(`${label} must be a component and offer reference`);
+            continue;
+        }
+        if (!isNonEmptyTrimmedId(reference.componentId) || !isSnapshotObjectId(reference.componentId)) {
+            reasons.push(`${label} needs a valid componentId`);
+        } else if (seenComponentIds.has(reference.componentId)) {
+            reasons.push(`${label} repeats component '${reference.componentId}'`);
+        } else {
+            seenComponentIds.add(reference.componentId);
+        }
+        if (!isNonEmptyTrimmedId(reference.offerId) || !isSnapshotObjectId(reference.offerId)) {
+            reasons.push(`${label} needs a valid offerId`);
+        } else if (seenOfferIds.has(reference.offerId)) {
+            reasons.push(`${label} repeats offer '${reference.offerId}'`);
+        } else {
+            seenOfferIds.add(reference.offerId);
+        }
+        if (!Number.isSafeInteger(reference.priceBani) || reference.priceBani <= 0) {
+            reasons.push(`${label} needs a positive integer priceBani (the price shown in the recommendation)`);
+        }
+    }
+
+    // Locked parts from the signed requirements must be present in the
+    // selection being saved; the quote is trusted for the ids, not for the
+    // selection itself.
+    for (const lockedId of input.requirements?.lockedComponentIds ?? []) {
+        if (!seenComponentIds.has(lockedId)) {
+            reasons.push(`the saved build must include the locked part '${lockedId}'`);
+        }
+    }
+    if (reasons.length > 0) rejectSelectedBuild(reasons);
+
+    const existing = await sessionBuildRepository.findSession(input.sessionId);
+    const previous = existing?.builds.find(build => build.buildId === input.buildId);
+    if (previous) return savedSelection(input.sessionId, previous);
+    if (!existing && !input.createSession) throw new NotFoundError('Session not found');
+
+    // Reload everything from the repositories; the client's references are
+    // only pointers, never trusted data.
+    const loaded: { component: ComponentRecord; offer: Awaited<ReturnType<typeof retailerOfferRepository.findById>> & object; expectedPriceBani: number }[] = [];
+    for (const [index, reference] of references!.entries()) {
+        const component = await componentRepository.findById(reference.componentId);
+        if (!component) {
+            reasons.push(`components[${index}]: component '${reference.componentId}' is not in the catalogue`);
+            continue;
+        }
+        if (!isSelectableComponent(component)) {
+            reasons.push(`${component.modelName} is no longer eligible for automatic selection`);
+            continue;
+        }
+        const offer = await retailerOfferRepository.findById(reference.offerId);
+        if (!offer) {
+            reasons.push(`components[${index}]: offer '${reference.offerId}' is not available`);
+            continue;
+        }
+        if (String(offer.componentId) !== String(component._id)) {
+            reasons.push(
+                `components[${index}]: offer '${reference.offerId}' does not belong to component '${reference.componentId}'`,
+            );
+            continue;
+        }
+        loaded.push({ component, offer, expectedPriceBani: reference.priceBani });
+    }
+    if (reasons.length > 0) rejectSelectedBuild(reasons);
+
+    // Completeness: exactly one part per server-owned complete-PC category.
+    const categories = loaded.map(entry => canonicalCategory(entry.component.type));
+    const presentCategories = new Set(categories);
+    for (const category of COMPLETE_PC_CATEGORIES) {
+        if (!presentCategories.has(category)) {
+            reasons.push(`the selected build is missing its '${category}' part`);
+        }
+    }
+    for (const category of categories) {
+        if (category === null || !COMPLETE_PC_CATEGORIES.includes(category)) {
+            reasons.push(`the selected build contains an unexpected '${category}' part`);
+        }
+    }
+    if (new Set(categories).size !== categories.length) {
+        reasons.push('the selected build contains more than one part for the same category');
+    }
+    if (reasons.length > 0) rejectSelectedBuild(reasons);
+
+    // Stock, price and freshness of every selected offer, re-checked now.
+    const maxAgeMs = getConfig().offerFreshnessHours * 60 * 60 * 1000;
+    const now = options.now ?? new Date();
+    for (const [index, entry] of loaded.entries()) {
+        const { offer } = entry;
+        const name = entry.component.modelName;
+        if (offer.availability !== 'in_stock') {
+            reasons.push(`offer '${String(offer._id)}' for ${name} is not in stock`);
+        } else if (!offer.price || offer.price.currency !== 'RON'
+            || !Number.isSafeInteger(offer.price.amountBani) || offer.price.amountBani <= 0) {
+            reasons.push(`offer '${String(offer._id)}' for ${name} has no valid RON price`);
+        } else if (!evaluateOfferFreshness(offer, maxAgeMs, now).fresh) {
+            reasons.push(`offer '${String(offer._id)}' for ${name} is stale and must be refreshed before saving`);
+        }
+    }
+    if (reasons.length > 0) rejectSelectedBuild(reasons);
+
+    // D14/D18: the automatic path refuses incompatible results AND blocking
+    // unknowns; this is stricter than the manual save path. Non-blocking
+    // unknowns do not refuse the save.
+    const report = checkBuild(loaded.map(entry => entry.component));
+    const hasBlockingFailure = report.results.some(result =>
+        result.status === 'incompatible'
+        || (result.status === 'unknown' && result.blocking)
+    );
+    if (hasBlockingFailure) {
+        throw new CompatibilityIssuesError(report);
+    }
+
+    // All totals come from the reloaded offers, never from the client.
+    const totalBani = sumBani(loaded.map(entry => entry.offer.price!.amountBani));
+    if (totalBani > input.budgetBani) {
+        reasons.push(
+            `the recomputed total ${formatBani(totalBani)} RON exceeds the original budget of ${formatBani(input.budgetBani)} RON`,
+        );
+        rejectSelectedBuild(reasons);
+    }
+
+    const changes: SelectedPriceChange[] = loaded
+        .filter(entry => entry.offer.price!.amountBani !== entry.expectedPriceBani)
+        .map(entry => ({
+            componentId: String(entry.component._id),
+            offerId: String(entry.offer._id),
+            expectedPriceBani: entry.expectedPriceBani,
+            currentPriceBani: entry.offer.price!.amountBani,
+        }));
+    if (changes.length > 0) {
+        return {
+            status: 'price-changed',
+            changes,
+            totalBani,
+            message: 'Prices changed since the recommendation. Review and confirm the current prices before saving.',
+        };
+    }
+
+    // Persist through the existing session/build and snapshot contracts. The
+    // stored components and the snapshot carry the exact offer ids and bani
+    // prices verified above; no fallback pricing exists on this path.
+    const priced: PricedComponent[] = loaded.map(({ component, offer }) => ({
+        component,
+        offerId: String(offer._id),
+        price: { amountBani: offer.price!.amountBani, currency: 'RON' },
+        displayAmount: Number(formatBani(offer.price!.amountBani)),
+        baniAmount: offer.price!.amountBani,
+    }));
+    const snapshot = buildDraftSnapshot(priced);
+    const savedComponents: BuildRecord['components'] = loaded.map(({ component, offer }) => ({
+        type: component.type,
+        modelName: component.modelName,
+        price: Number(formatBani(offer.price!.amountBani)),
+        offerId: String(offer._id),
+    }));
+
+    const createdAt = new Date();
+    const build: BuildRecord = {
+        buildId: input.buildId,
+        components: savedComponents,
+        totalPrice: computeDraftTotal(priced),
+        createdAt,
+        expiresAt: new Date(createdAt.getTime() + BUILD_TTL_MS),
+        aiGenerated: false,
+        status: 'saved',
+        snapshots: [snapshot],
+    };
+    const sessionRecord = await sessionBuildRepository.appendSelectedBuild(input.sessionId, build, input.createSession);
+    if (!sessionRecord) throw new NotFoundError('Session not found');
+    const stored = sessionRecord.builds.find(entry => entry.buildId === input.buildId);
+    if (!stored) throw new ApplicationError('The selected build could not be saved', 409);
+
+    return savedSelection(sessionRecord.sessionId, stored);
+}
+
+function savedSelection(sessionId: string, build: BuildRecord): SaveSelectedCandidateResult {
+    const snapshots = build.snapshots as SavedBuildSnapshot[] | undefined;
+    const total = snapshots?.[0]?.partsTotal;
+    if (total?.currency !== 'RON') throw new ApplicationError('The saved selection price is unavailable', 409);
+    return { status: 'saved', sessionId, buildId: build.buildId, totalBani: total.amountBani };
 }
 
 export async function deleteBuildById(sessionId: string, buildId: string): Promise<void> {

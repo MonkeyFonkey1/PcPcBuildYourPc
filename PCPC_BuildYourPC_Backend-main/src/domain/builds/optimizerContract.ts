@@ -18,6 +18,7 @@
 
 import { ComponentRecord } from '../compatibility/componentRecord';
 import { CANONICAL_CATEGORIES, canonicalCategory, Category } from '../catalog/categorySpecs';
+import { isRankingPriority } from './buildRanking';
 
 // Usable retailer offer as seen by the optimizer. Eligibility (freshness
 // window, in-stock state, successful last check, RON currency) is enforced by
@@ -40,6 +41,10 @@ export interface EligibleOffer {
 export interface BuildRequirements {
     requiredCategories: Category[];
     lockedComponentIds?: string[];
+    // Ordered Stage 4 ranking priorities (buildRanking vocabulary). Absent →
+    // price-first ranking, exactly as in Stages 2–3. Budget, compatibility,
+    // offer eligibility and locks stay hard constraints either way.
+    rankingPriorities?: string[];
 }
 
 // Optional overrides for the bounded search defaults.
@@ -250,6 +255,27 @@ export function validateOptimizerInput(input: OptimizerInput): void {
                 }
                 lockedCategories.add(lockedCategory);
             });
+        }
+
+        if (requirements.rankingPriorities !== undefined) {
+            if (!Array.isArray(requirements.rankingPriorities)
+                || requirements.rankingPriorities.length === 0) {
+                issues.push(
+                    'requirements.rankingPriorities must be a non-empty array of ranking priorities',
+                );
+            } else {
+                const seenPriorities = new Set<string>();
+                requirements.rankingPriorities.forEach((priority, index) => {
+                    const label = `requirements.rankingPriorities[${index}]`;
+                    if (!isRankingPriority(priority)) {
+                        issues.push(`${label} is not a supported ranking priority: '${String(priority)}'`);
+                    } else if (seenPriorities.has(priority)) {
+                        issues.push(`${label} repeats '${priority}'`);
+                    } else {
+                        seenPriorities.add(priority);
+                    }
+                });
+            }
         }
     }
 

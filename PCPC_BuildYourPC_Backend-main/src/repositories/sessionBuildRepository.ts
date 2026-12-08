@@ -121,6 +121,32 @@ export async function updateBuildsIfFound(
     return mutateAndSave(session, mutate);
 }
 
+// The signed selection uses the same build ID for every confirmation and
+// retry. An atomic conditional append lets only one request use that ID.
+export async function appendSelectedBuild(
+    sessionId: string,
+    build: BuildRecord,
+    createSession: boolean,
+): Promise<SessionRecord | null> {
+    try {
+        await SessionBuildModel.updateOne(
+            { sessionId, 'builds.buildId': { $ne: build.buildId } },
+            {
+                $setOnInsert: { sessionId, createdAt: build.createdAt },
+                $push: { builds: build },
+                $inc: { __v: 1 },
+            },
+            { upsert: createSession, runValidators: true, setDefaultsOnInsert: false },
+        );
+    } catch (error) {
+        if (!createSession || (error as { code?: number }).code !== 11000) throw error;
+        // A concurrent upsert may have created the session. Retry without an
+        // upsert so a different build can still be appended to it.
+        return appendSelectedBuild(sessionId, build, false);
+    }
+    return findSession(sessionId);
+}
+
 export interface ExpirationCleanupResult {
     // Sessions removed entirely (left with zero builds after cleanup).
     sessionsDeleted: number;

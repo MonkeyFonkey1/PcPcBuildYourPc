@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import { before, after, describe, it } from 'node:test';
 import SessionBuildModel from '../src/models/sessionBuild';
-import { deleteExpiredSessions } from '../src/repositories/sessionBuildRepository';
+import { appendSelectedBuild, BuildRecord, deleteExpiredSessions } from '../src/repositories/sessionBuildRepository';
 
 // Live verification of the Chapter 7 expiry model (decision D15): only
 // UNSAVED drafts expire, saved builds with snapshots are retained, and
@@ -152,5 +152,23 @@ describe('session cleanup expiry model (disposable database)', () => {
         assert.equal(result.sessionsDeleted, 0);
         const kept = await SessionBuildModel.findOne({ sessionId: 'cleanup-session-d' }).lean();
         assert.ok(kept, 'a session holding only saved builds survives cleanup');
+    });
+});
+
+describe('automatic selection persistence (disposable database)', () => {
+    it('saves one snapshot when concurrent requests retry the same selection', async (t) => {
+        if (!mongoAvailable) { t.skip('MongoDB unavailable'); return; }
+        await SessionBuildModel.createIndexes();
+        const sessionId = new mongoose.Types.ObjectId().toHexString();
+        const build = savedBuildDocument({ buildId: 'selection-1' }) as BuildRecord;
+        const results = await Promise.all([
+            appendSelectedBuild(sessionId, build, true),
+            appendSelectedBuild(sessionId, build, true),
+            appendSelectedBuild(sessionId, build, true),
+        ]);
+        assert.ok(results.every(session => session?.builds.length === 1));
+        const stored = await SessionBuildModel.findOne({ sessionId }).lean();
+        assert.equal(stored?.builds.length, 1);
+        assert.deepEqual(stored?.builds[0].snapshots, build.snapshots);
     });
 });

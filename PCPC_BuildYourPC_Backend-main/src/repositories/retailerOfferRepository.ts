@@ -60,6 +60,14 @@ export async function findByComponent(
     return offers.map(toLeanRecord);
 }
 
+// Whole-catalogue snapshot for the automatic-selection workflow (Chapter 8
+// stage 3). Eligibility filtering happens in the domain/service layer, not
+// here — the repository only reads.
+export async function findAll(): Promise<RetailerOfferRecord[]> {
+    const offers = await RetailerOfferModel.find().lean();
+    return offers.map(toLeanRecord);
+}
+
 export async function findByComponentAndRetailer(
     componentId: string,
     retailer: string
