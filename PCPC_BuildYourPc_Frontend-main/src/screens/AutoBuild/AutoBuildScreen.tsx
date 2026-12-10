@@ -147,7 +147,9 @@ function AutoBuildScreen() {
     const buildRequirements = (locks: LockedPart[]) => {
         const requirements: Record<string, unknown> = {};
         if (profile) requirements.profile = profile;
-        if (priorities.length > 0) requirements.priorities = priorities;
+        if (priorities.length > 0) {
+            requirements.priorities = SUPPORTED_PRIORITIES.filter(priority => priorities.includes(priority));
+        }
         if (locks.length > 0) {
             requirements.lockedComponentIds = locks.map(locked => locked.componentId);
         }

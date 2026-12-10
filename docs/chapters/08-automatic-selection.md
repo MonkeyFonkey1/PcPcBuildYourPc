@@ -268,9 +268,9 @@ Stage 2. Identical inputs always produce the identical order.
   records: free RAM slots (motherboard `memorySlots` minus the installed
   kit's `moduleCount`), free M.2 slots (motherboard `m2Slots` minus the
   installed NVMe/M.2 storage parts) and free GPU slots (motherboard
-  `gpuSlots` minus the installed GPUs). A build with any of these facts
-  unknown is never compared on this priority — it is a documented gap
-  instead of a guess.
+  `gpuSlots` minus the installed GPUs). If any feasible build found lacks
+  one of these facts, the search falls back to price for all candidates
+  and explains the missing evidence.
 - `performance` — **no evidence yet**: the catalogue has no measured
   workload benchmarks. Clock speeds, model names and VRAM are never treated
   as measured performance. The priority is a documented gap: it explains
@@ -464,6 +464,27 @@ Chrome headless; 21/21 checks passed:
   socket-dependent backend test files from passing. Chromium could not
   start in this workspace, so the 21 browser checks above are the earlier
   run. The follow-up UI changes still need a browser rerun.
+
+#### Independent review corrections
+
+The automatic-build screen grows with long result lists so the first
+candidate stays reachable. It sends selected ranking priorities in the order
+shown. When expansion evidence is incomplete, the optimizer applies the same
+price fallback across the search. Price explanations compare each candidate
+with the cheapest feasible build found, even when that build falls outside
+the returned shortlist.
+
+Regression tests cover mixed expansion evidence, fallback with a one-result
+limit and the price explanation for an upgradability winner. Chromium with a
+controlled catalogue and disposable MongoDB verified multiple results at
+1,600 and 375 pixels, reverse checkbox selection, locking, a write-free swap
+preview, saving the swapped build snapshot, an explicit no-solution result
+and save-time price confirmation.
+
+Backend TypeScript passed and the full backend suite passed 415 tests
+across 80 suites with zero skips. All six frontend configuration tests and
+the production build passed. Frontend lint reported zero errors and two
+existing warnings in other screens.
 
 ### Stage 4 prompt 1 evidence
 

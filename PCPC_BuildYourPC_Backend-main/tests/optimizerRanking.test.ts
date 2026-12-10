@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { findCandidates } from '../src/domain/builds/optimizer';
 import {
-    compareUpgradability,
+    hasFullUpgradabilityEvidence,
     upgradabilityEvidence,
 } from '../src/domain/builds/buildRanking';
 import { ComponentRecord } from '../src/domain/compatibility/componentRecord';
@@ -103,8 +103,16 @@ describe('optimizer ranking with evidence', () => {
         assert.ok(ordered[0].reasons[0].includes('2 free RAM slot(s)'));
         assert.ok(ordered[1].componentIds.includes(MB_CHEAP));
         assert.ok(ordered[1].reasons[0].includes('0 free RAM slot(s)'));
-        // The price fact is still the last reason of every candidate.
-        assert.ok(ordered[0].reasons.at(-1)!.includes('Lowest parts total'));
+        assert.match(ordered[0].reasons.at(-1)!, /2200\.00 RON: 200\.00 RON above the lowest-priced build found \(2000\.00 RON\)/);
+        assert.match(ordered[1].reasons.at(-1)!, /Lowest parts total 2000\.00 RON/);
+    });
+
+    it('compares prices against all feasible builds when only the top-ranked build is returned', () => {
+        const request = input({ rankingPriorities: ['upgradability', 'price'] });
+        const ordered = ranking(findCandidates({ ...request, limits: { maxCandidates: 1 } }));
+        assert.equal(ordered.length, 1);
+        assert.ok(ordered[0].componentIds.includes(MB_EXPANSIVE));
+        assert.match(ordered[0].reasons.at(-1)!, /200\.00 RON above the lowest-priced build found \(2000\.00 RON\)/);
     });
 
     it('keeps price-first ordering without priorities and with the price priority', () => {
@@ -133,6 +141,27 @@ describe('optimizer ranking with evidence', () => {
         // documented gap and the exact total decides.
         assert.ok(ordered[0].componentIds.includes(MB_CHEAP));
         assert.ok(ordered[0].reasons[0].includes("'upgradability' ranking needs expansion facts"));
+    });
+
+    it('uses the same fallback for every build when feasible expansion evidence is mixed', () => {
+        const incompleteId = 'mb-unknown';
+        const catalogue = [
+            motherboard(MB_CHEAP),
+            motherboard(MB_EXPANSIVE, { memorySlots: 4 }),
+            motherboard(incompleteId, { gpuSlots: undefined }),
+            ramKit(RAM_KIT),
+        ];
+        const request = input({ catalogue, rankingPriorities: ['upgradability', 'price'] });
+        const offers = request.offers.map(offer => offer.componentId === incompleteId
+            ? { ...offer, price: { ...offer.price, amountBani: 110_000 } }
+            : offer);
+        const ordered = ranking(findCandidates({ ...request, offers }));
+        assert.deepEqual(ordered.map(candidate => candidate.componentIds[0]),
+            [MB_CHEAP, incompleteId, MB_EXPANSIVE]);
+        assert.ok(ordered.every(candidate => candidate.reasons[0].includes('ranking falls back to price')));
+
+        const bounded = ranking(findCandidates({ ...request, offers, limits: { maxCandidates: 1 } }));
+        assert.deepEqual(bounded, ordered.slice(0, 1));
     });
 
     it('explains performance and quietness as gaps and falls back to price', () => {
@@ -201,6 +230,6 @@ describe('upgradability evidence', () => {
             } as unknown as ComponentRecord,
         ]);
         assert.equal(unknownInterface.freeM2Slots, undefined);
-        assert.equal(compareUpgradability(unknownInterface, { freeMemorySlots: 0, freeM2Slots: 0, freeGpuSlots: 0 }), 0);
+        assert.equal(hasFullUpgradabilityEvidence(unknownInterface), false);
     });
 });

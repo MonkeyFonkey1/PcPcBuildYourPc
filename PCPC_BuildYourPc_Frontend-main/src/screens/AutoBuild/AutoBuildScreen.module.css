@@ -1,10 +1,19 @@
+body:has(.container) {
+    height: auto;
+}
+
+body > :global(#root):has(> .container) {
+    width: 100%;
+}
+
 .container {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 50px;
-    max-width: 700px;
+    box-sizing: border-box;
+    padding: clamp(16px, 5vw, 50px);
+    max-width: 800px;
     margin: auto;
 }
 
@@ -26,6 +35,7 @@ p {
 }
 
 .input {
+    box-sizing: border-box;
     width: 100%;
     padding: 12px;
     border-radius: 6px;
@@ -64,6 +74,9 @@ p {
 }
 
 .resultBox {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     background-color: #1e1e2f;
     padding: 20px;
     border-radius: 16px;
@@ -149,6 +162,7 @@ p {
 
   .partActions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
   }
@@ -197,3 +211,10 @@ p {
     color: #9ecbff;
     margin-bottom: 5px;
   }
+
+@media (max-width: 600px) {
+    .resultBox li {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}

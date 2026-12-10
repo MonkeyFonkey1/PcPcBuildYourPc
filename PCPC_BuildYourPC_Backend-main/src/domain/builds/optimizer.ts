@@ -44,6 +44,7 @@ import {
     RankingPriority,
     UpgradabilityEvidence,
     compareUpgradability,
+    hasFullUpgradabilityEvidence,
     rankingGapExplanation,
     upgradabilityEvidence,
     upgradabilityRankingReason,
@@ -118,19 +119,13 @@ function isAcceptable(componentRecords: ComponentRecord[]): boolean {
 export const DEFAULT_MAX_CANDIDATES = 5;
 export const DEFAULT_MAX_EXPLORED_NODES = 25_000;
 
-// Ranking evidence available at Stage 2 is price and search facts only.
-// Workload/performance scoring and per-part swap suggestions are Stage 4
-// work; nothing here claims performance or comfort a catalogue cannot show.
-function rankingReason(candidates: RankedBuildCandidate[], index: number, feasibleCount: number): string {
-    const totalBani = candidates[index].totalBani;
-    const lowest = formatBani(candidates[0].totalBani);
-    if (index === 0) {
+function priceRankingReason(totalBani: number, lowestBani: number, feasibleCount: number): string {
+    const lowest = formatBani(lowestBani);
+    if (totalBani === lowestBani) {
         return `Lowest parts total ${lowest} RON among the ${feasibleCount} feasible build(s) found; every part uses its cheapest eligible offer.`;
     }
-    const diff = totalBani - candidates[0].totalBani;
-    return diff === 0
-        ? `Parts total ${lowest} RON, equal to the lowest-priced build; ordered after it by the stable component-id tie-breaker.`
-        : `Parts total ${formatBani(totalBani)} RON: ${formatBani(diff)} RON above the lowest-priced build (${lowest} RON).`;
+    const diff = totalBani - lowestBani;
+    return `Parts total ${formatBani(totalBani)} RON: ${formatBani(diff)} RON above the lowest-priced build found (${lowest} RON).`;
 }
 
 function compareCandidates(a: RankedBuildCandidate, b: RankedBuildCandidate): number {
@@ -189,15 +184,16 @@ export function findCandidates(input: OptimizerInput): OptimizerResult {
     // evidence, then the exact parts total, then the stable id tie-breakers.
     // Priorities without evidence contribute nothing to the order.
     const rankingPriorities = input.requirements.rankingPriorities ?? [];
-    const upgradabilityByCandidate = new Map<RankedBuildCandidate, UpgradabilityEvidence>();
+    let rankByUpgradability = rankingPriorities.includes('upgradability');
+    const upgradabilityByCandidate = new WeakMap<RankedBuildCandidate, Required<UpgradabilityEvidence>>();
     const compareRanked = (a: RankedBuildCandidate, b: RankedBuildCandidate): number => {
         for (const priority of rankingPriorities) {
             if (priority === 'price') {
                 if (a.totalBani !== b.totalBani) return a.totalBani - b.totalBani;
             } else if (priority === 'upgradability') {
                 const order = compareUpgradability(
-                    upgradabilityByCandidate.get(a) ?? {},
-                    upgradabilityByCandidate.get(b) ?? {},
+                    upgradabilityByCandidate.get(a)!,
+                    upgradabilityByCandidate.get(b)!,
                 );
                 if (order !== 0) return order;
             }
@@ -208,7 +204,8 @@ export function findCandidates(input: OptimizerInput): OptimizerResult {
     };
 
     let feasibleCount = 0;
-    const best: RankedBuildCandidate[] = [];
+    const bestByPrice: RankedBuildCandidate[] = [];
+    const bestWithUpgradability: RankedBuildCandidate[] = [];
     const selected: SelectedComponent[] = [];
     const records: ComponentRecord[] = [];
 
@@ -228,8 +225,19 @@ export function findCandidates(input: OptimizerInput): OptimizerResult {
                     totalBani: totalSoFar,
                     rankingReasons: [],
                 };
-                upgradabilityByCandidate.set(candidate, upgradabilityEvidence(records));
-                retainCandidate(best, candidate, maxCandidates, compareRanked);
+                retainCandidate(bestByPrice, candidate, maxCandidates, compareCandidates);
+                if (rankByUpgradability) {
+                    const evidence = upgradabilityEvidence(records);
+                    if (hasFullUpgradabilityEvidence(evidence)) {
+                        upgradabilityByCandidate.set(candidate, evidence);
+                        retainCandidate(bestWithUpgradability, candidate, maxCandidates, compareRanked);
+                    } else {
+                        // Use the same fallback for every build, including ones
+                        // previously dropped from the upgradability shortlist.
+                        rankByUpgradability = false;
+                        bestWithUpgradability.length = 0;
+                    }
+                }
             }
             return;
         }
@@ -280,26 +288,27 @@ export function findCandidates(input: OptimizerInput): OptimizerResult {
     // One line per requested priority without evidence (the gap), the
     // upgradability evidence when requested, and finally the price fact. A
     // budget-only request keeps the single Stage 2 price line unchanged.
-    const rankingReasonsFor = (candidate: RankedBuildCandidate, index: number): string[] => {
+    const rankingReasonsFor = (candidate: RankedBuildCandidate): string[] => {
         const reasons: string[] = [];
         for (const priority of rankingPriorities) {
             if (priority === 'upgradability') {
-                reasons.push(upgradabilityRankingReason(
-                    upgradabilityByCandidate.get(candidate) ?? {},
-                ));
+                reasons.push(rankByUpgradability
+                    ? upgradabilityRankingReason(upgradabilityByCandidate.get(candidate)!)
+                    : "'upgradability' ranking needs expansion facts (RAM slots, M.2 slots, GPU slots) for every feasible build found. Some builds lack these facts, so ranking falls back to price.");
             } else if (priority !== 'price') {
                 // Contract validation guarantees the label is supported.
                 const gap = rankingGapExplanation(priority as RankingPriority);
                 if (gap) reasons.push(gap);
             }
         }
-        reasons.push(rankingReason(best, index, feasibleCount));
+        reasons.push(priceRankingReason(candidate.totalBani, bestByPrice[0].totalBani, feasibleCount));
         return reasons;
     };
 
-    const candidates = best.map((candidate, index) => ({
+    const best = rankByUpgradability ? bestWithUpgradability : bestByPrice;
+    const candidates = best.map(candidate => ({
         ...candidate,
-        rankingReasons: rankingReasonsFor(candidate, index),
+        rankingReasons: rankingReasonsFor(candidate),
     }));
     if (limitReached) {
         return { status: 'limit-reached', candidates };

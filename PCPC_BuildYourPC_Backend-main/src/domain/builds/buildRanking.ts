@@ -82,18 +82,22 @@ export function upgradabilityEvidence(records: ComponentRecord[]): Upgradability
     return evidence;
 }
 
-export function hasFullUpgradabilityEvidence(evidence: UpgradabilityEvidence): boolean {
+export function hasFullUpgradabilityEvidence(
+    evidence: UpgradabilityEvidence,
+): evidence is Required<UpgradabilityEvidence> {
     return evidence.freeMemorySlots !== undefined
         && evidence.freeM2Slots !== undefined
         && evidence.freeGpuSlots !== undefined;
 }
 
-// Higher free expansion wins. Partial or missing evidence on either side
-// yields 0: the priority falls through to the next one instead of guessing.
-export function compareUpgradability(a: UpgradabilityEvidence, b: UpgradabilityEvidence): number {
-    if (!hasFullUpgradabilityEvidence(a) || !hasFullUpgradabilityEvidence(b)) return 0;
+// Higher free expansion wins when all feasible candidates found can be
+// compared using the same evidence.
+export function compareUpgradability(
+    a: Required<UpgradabilityEvidence>,
+    b: Required<UpgradabilityEvidence>,
+): number {
     for (const key of ['freeMemorySlots', 'freeM2Slots', 'freeGpuSlots'] as const) {
-        if (a[key] !== b[key]) return b[key]! - a[key]!;
+        if (a[key] !== b[key]) return b[key] - a[key];
     }
     return 0;
 }
@@ -111,10 +115,7 @@ export function rankingGapExplanation(priority: RankingPriority): string | null 
     }
 }
 
-export function upgradabilityRankingReason(evidence: UpgradabilityEvidence): string {
-    if (!hasFullUpgradabilityEvidence(evidence)) {
-        return "'upgradability' ranking needs expansion facts (RAM slots, M.2 slots, GPU slots) that the catalogue does not show completely; it falls back to the next priority";
-    }
+export function upgradabilityRankingReason(evidence: Required<UpgradabilityEvidence>): string {
     return `Free expansion: ${evidence.freeMemorySlots} free RAM slot(s), `
         + `${evidence.freeM2Slots} free M.2 slot(s), ${evidence.freeGpuSlots} free GPU slot(s).`;
 }
