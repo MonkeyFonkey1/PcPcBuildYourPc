@@ -1,5 +1,6 @@
 import express from 'express';
 import { previewSwaps, saveSelectedBuild, selectAutomaticBuild } from '../controllers/autoSelectController';
+import { explainAutomaticBuild } from '../controllers/aiExplanationController';
 
 const router = express.Router();
 
@@ -13,5 +14,8 @@ router.post('/preview-swaps', previewSwaps);
 
 // Saves the candidate the user picked, after server-side revalidation.
 router.post('/save', saveSelectedBuild);
+
+// Chapter 9 prompt 3: explain a signed quote using catalogue and price facts.
+router.post('/explain', explainAutomaticBuild);
 
 export default router;

@@ -49,24 +49,15 @@ export const SELECTION_LIMITS = { maxCandidates: DEFAULT_MAX_CANDIDATES };
 // ranking evidence each priority can use. Until then the price-first ranking
 // is unchanged, and an unknown or missing priority never falls back to a
 // claim the catalogue cannot support.
-export const SUPPORTED_PROFILES = ['gaming', 'workstation', 'office', 'home-theater'] as const;
-export type UsageProfile = (typeof SUPPORTED_PROFILES)[number];
+// The supported profiles and their default priorities live in the domain
+// (domain/builds/usageProfiles) and are re-exported here as the Chapter 8
+// vocabulary; Chapter 9 AI intake validates against the same labels.
+export { SUPPORTED_PROFILES, PROFILE_DEFAULT_PRIORITIES } from '../domain/builds/usageProfiles';
+import { PROFILE_DEFAULT_PRIORITIES, SUPPORTED_PROFILES, UsageProfile } from '../domain/builds/usageProfiles';
+export type { UsageProfile } from '../domain/builds/usageProfiles';
 
 export const SUPPORTED_PRIORITIES = RANKING_PRIORITIES;
 export type SelectionPriority = RankingPriority;
-
-// Priorities a profile expresses when the client sends none. Explicit
-// priorities always override these defaults. With no benchmark or noise
-// evidence in the catalogue yet, 'performance' (gaming, workstation) and
-// 'quietness' (home-theater) fall back to price with an explanation, so a
-// profile choice alone currently leaves the ranking unchanged — the
-// vocabulary and the mechanism are in place for measured evidence.
-export const PROFILE_DEFAULT_PRIORITIES: Record<UsageProfile, SelectionPriority[]> = {
-    gaming: ['performance', 'price'],
-    workstation: ['performance', 'price'],
-    office: ['price'],
-    'home-theater': ['quietness', 'price'],
-};
 
 export interface SelectionRequirements {
     profile?: UsageProfile;

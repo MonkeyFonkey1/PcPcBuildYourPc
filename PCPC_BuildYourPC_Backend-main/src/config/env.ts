@@ -19,6 +19,13 @@ export interface AppConfig {
     evomagRequestDelayMs: number;
     evomagTimeoutMs: number;
     evomagMaxResponseBytes: number;
+    // Chapter 9 AI intake. AI stays off until explicitly enabled, and the
+    // ChatGPT connection carries no configured secret: Sign in with ChatGPT
+    // dynamic registration issues the client id during the local OAuth flow.
+    aiIntakeEnabled: boolean;
+    chatgptCredentialsPath: string;
+    chatgptModel?: string;
+    chatgptInferenceTimeoutMs: number;
 }
 
 export class ConfigurationError extends Error {
@@ -37,6 +44,9 @@ const DEFAULT_ICECAT_BASE_URL = 'https://live.icecat.biz/api';
 const DEFAULT_EVOMAG_ALLOWED_HOSTS = 'www.evomag.ro';
 const DEFAULT_EVOMAG_TIMEOUT_MS = 20000;
 const DEFAULT_EVOMAG_MAX_RESPONSE_BYTES = 3_000_000;
+// Owner-only credential file for the server-side ChatGPT connection store.
+const DEFAULT_CHATGPT_CREDENTIALS_PATH = '.runtime/chatgpt-credentials.json';
+const DEFAULT_CHATGPT_INFERENCE_TIMEOUT_MS = 60_000;
 
 function parseBooleanFlag(raw: string | undefined, name: string): boolean {
     const value = raw?.trim().toLowerCase();
@@ -175,6 +185,17 @@ function parseMongoUri(raw: string | undefined): string | undefined {
     return raw?.trim() || undefined;
 }
 
+// The credential store path is app-relative (never absolute system paths in
+// config) and must not be empty; traversal out of the project is allowed only
+// for explicit owner configuration, so only basic sanity is enforced here.
+function parseRelativePath(raw: string | undefined, name: string, fallback: string): string {
+    const value = raw?.trim() || fallback;
+    if (value.includes('\u0000')) {
+        throw new ConfigurationError(`${name} must be a usable file path.`);
+    }
+    return value;
+}
+
 // Pure so tests can cover valid, default and invalid values without mutating process.env.
 export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
     return {
@@ -192,6 +213,10 @@ export function parseConfig(env: NodeJS.ProcessEnv): AppConfig {
         evomagRequestDelayMs: parsePositiveInt(env.EVOMAG_REQUEST_DELAY_MS, 'EVOMAG_REQUEST_DELAY_MS', DEFAULT_OFFER_REFRESH_DELAY_MS),
         evomagTimeoutMs: parsePositiveInt(env.EVOMAG_TIMEOUT_MS, 'EVOMAG_TIMEOUT_MS', DEFAULT_EVOMAG_TIMEOUT_MS),
         evomagMaxResponseBytes: parsePositiveInt(env.EVOMAG_MAX_RESPONSE_BYTES, 'EVOMAG_MAX_RESPONSE_BYTES', DEFAULT_EVOMAG_MAX_RESPONSE_BYTES),
+        aiIntakeEnabled: parseBooleanFlag(env.AI_INTAKE_ENABLED, 'AI_INTAKE_ENABLED'),
+        chatgptCredentialsPath: parseRelativePath(env.CHATGPT_CREDENTIALS_PATH, 'CHATGPT_CREDENTIALS_PATH', DEFAULT_CHATGPT_CREDENTIALS_PATH),
+        chatgptModel: env.CHATGPT_MODEL?.trim() || undefined,
+        chatgptInferenceTimeoutMs: parsePositiveInt(env.CHATGPT_INFERENCE_TIMEOUT_MS, 'CHATGPT_INFERENCE_TIMEOUT_MS', DEFAULT_CHATGPT_INFERENCE_TIMEOUT_MS),
     };
 }
 

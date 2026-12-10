@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import apiClient from "../../api/client";
@@ -12,6 +12,13 @@ import CustomButton from "../../components/CustomButton/CustomButton";
 // per-part swap preview returns alternatives with a fresh signed quote each.
 // Saving one re-verifies everything on the server; a price change since the
 // recommendation must be confirmed with the new quote before the save happens.
+//
+// Chapter 9 prompt 3 adds AI intake (Chapter 9): a free-text request can
+// propose budget, profile and priorities, but nothing is searched until the
+// user reviews the proposal and applies it to the structured form. The
+// ChatGPT connection is separate from app sign-in; disconnecting it never
+// touches app sessions or saved builds. The per-candidate explanation is
+// generated from the signed quote and catalogue on the server.
 
 // Kept in step with the server-owned vocabulary (autoSelectService). The
 // server validates these labels and rejects anything else.
@@ -101,6 +108,38 @@ interface SwapPreviewState {
     data: SwapPreviewResponse;
 }
 
+interface ChatGptStatus {
+    aiIntakeEnabled: boolean;
+    connected: boolean;
+    planUsageEnabled: boolean;
+    modelConfigured: boolean;
+    ready: boolean;
+    email?: string;
+    message?: string;
+}
+
+interface IntakeProposal {
+    budgetBani: number;
+    profile?: string;
+    priorities?: string[];
+}
+
+type IntakeOutcome =
+    | { status: "ready"; proposal: IntakeProposal; requiresBudgetConfirmation: true }
+    | { status: "clarification"; questions: string[]; continuationId: string }
+    | { status: "unavailable"; message: string }
+    | { status: "failed"; reason: string; message: string };
+
+interface ExplanationResponse {
+    facts: string[];
+    summary: string;
+}
+
+interface ExplanationState {
+    candidateIndex: number;
+    data: ExplanationResponse;
+}
+
 function formatBani(amountBani: number): string {
     return `${(amountBani / 100).toFixed(2)} RON`;
 }
@@ -117,6 +156,7 @@ function AutoBuildScreen() {
     // Priorities are sent in the fixed order shown to the user; the server
     // ranks lexicographically by this order.
     const [priorities, setPriorities] = useState<string[]>([]);
+    const [priorityOrder, setPriorityOrder] = useState<string[]>([...SUPPORTED_PRIORITIES]);
     const [lockedParts, setLockedParts] = useState<LockedPart[]>([]);
     const [loading, setLoading] = useState(false);
     const requestInFlight = useRef(false);
@@ -129,11 +169,82 @@ function AutoBuildScreen() {
         parts: SelectedPart[];
         quote: string;
     } | null>(null);
+    const [aiStatus, setAiStatus] = useState<ChatGptStatus | null>(null);
+    const [remoteRevocationPending, setRemoteRevocationPending] = useState(false);
+    const [freeText, setFreeText] = useState("");
+    const [intakeLoading, setIntakeLoading] = useState(false);
+    const [intakeError, setIntakeError] = useState("");
+    const [clarification, setClarification] = useState<{
+        continuationId: string;
+        questions: string[];
+        answers: string[];
+    } | null>(null);
+    const [proposed, setProposed] = useState<IntakeProposal | null>(null);
+    const [explanation, setExplanation] = useState<ExplanationState | null>(null);
+    // Bumped whenever a newer request supersedes an in-flight AI intake call;
+    // late responses from superseded requests are dropped.
+    const intakeRequestSeq = useRef(0);
+
+    // The ChatGPT OAuth loopback callback lands on the backend, which
+    // redirects back here with a short result flag. The notice is read once
+    // at mount from the address bar, which is then cleaned up.
+    const [aiNotice, setAiNotice] = useState(() => {
+        const params = new URLSearchParams(window.location.search);
+        const chatgptResult = params.get("chatgpt");
+        if (chatgptResult === null) return "";
+        params.delete("chatgpt");
+        window.history.replaceState({}, "", `${window.location.pathname}${params.toString() ? `?${params}` : ""}`);
+        if (chatgptResult === "connected") return "ChatGPT connected. AI intake is ready.";
+        if (chatgptResult === "plan-consent-declined") return "ChatGPT connected without plan usage permission. Reconnect and consent to use AI intake, or use the structured form.";
+        if (chatgptResult === "disabled") return "AI intake is disabled on the server. Use the structured form.";
+        return "The ChatGPT sign-in did not complete. You can try again, or use the structured form.";
+    });
+
+    const refreshAiStatus = async () => {
+        try {
+            const response = await apiClient.get<ChatGptStatus>("/api/chatgpt/status");
+            setAiStatus(response.data);
+        } catch {
+            setAiStatus({
+                aiIntakeEnabled: false,
+                connected: false,
+                planUsageEnabled: false,
+                modelConfigured: false,
+                ready: false,
+                message: "AI intake status is unavailable. The structured form is fully available.",
+            });
+        }
+    };
+
+    useEffect(() => {
+        let cancelled = false;
+        apiClient.get<ChatGptStatus>("/api/chatgpt/status")
+            .then(response => {
+                if (!cancelled) setAiStatus(response.data);
+            })
+            .catch(() => {
+                if (!cancelled) {
+                    setAiStatus({
+                        aiIntakeEnabled: false,
+                        connected: false,
+                        planUsageEnabled: false,
+                        modelConfigured: false,
+                        ready: false,
+                        message: "AI intake status is unavailable. The structured form is fully available.",
+                    });
+                }
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     const clearResults = () => {
         setOutcome(null);
         setSwapPreview(null);
         setPriceChange(null);
+        setExplanation(null);
+        setIntakeError("");
         setError("");
     };
 
@@ -148,7 +259,7 @@ function AutoBuildScreen() {
         const requirements: Record<string, unknown> = {};
         if (profile) requirements.profile = profile;
         if (priorities.length > 0) {
-            requirements.priorities = SUPPORTED_PRIORITIES.filter(priority => priorities.includes(priority));
+            requirements.priorities = priorityOrder.filter(priority => priorities.includes(priority));
         }
         if (locks.length > 0) {
             requirements.lockedComponentIds = locks.map(locked => locked.componentId);
@@ -166,6 +277,8 @@ function AutoBuildScreen() {
 
         requestInFlight.current = true;
         setLoading(true);
+        // A started search supersedes any in-flight AI intake response.
+        intakeRequestSeq.current += 1;
         clearResults();
 
         try {
@@ -265,6 +378,7 @@ function AutoBuildScreen() {
             return { ...current, candidates };
         });
         setSwapPreview(null);
+        setExplanation(current => current?.candidateIndex === candidateIndex ? null : current);
     };
 
     const handleSave = async (parts: SelectedPart[], quote: string) => {
@@ -312,6 +426,136 @@ function AutoBuildScreen() {
             requestInFlight.current = false;
             setLoading(false);
         }
+    };
+
+    const handleConnect = async () => {
+        setIntakeError("");
+        try {
+            const response = await apiClient.post<{ authorizationUrl: string }>("/api/chatgpt/connect", {
+                requestPlanConsent: aiStatus?.connected === true && !aiStatus.planUsageEnabled,
+            });
+            // Same-tab navigation: the backend loopback callback sends the
+            // browser back here with a short result flag.
+            window.location.href = response.data.authorizationUrl;
+        } catch {
+            setAiNotice("Could not start the ChatGPT sign-in. Please try again.");
+        }
+    };
+
+    const handleDisconnect = async () => {
+        try {
+            const response = await apiClient.post<{ remoteRevocationConfirmed: boolean | null }>("/api/chatgpt/disconnect", {});
+            setRemoteRevocationPending(response.data.remoteRevocationConfirmed === false);
+            setAiNotice("ChatGPT disconnected from this app.");
+            setClarification(null);
+            setProposed(null);
+            setIntakeError("");
+        } catch {
+            setAiNotice("Could not disconnect ChatGPT. Please try again.");
+        }
+        await refreshAiStatus();
+    };
+
+    const handleIntake = async (payload: {
+        message?: string;
+        continuationId?: string;
+        confirmed?: Record<string, unknown>;
+        answers?: string[];
+    }) => {
+        if (requestInFlight.current) return;
+        requestInFlight.current = true;
+        setIntakeLoading(true);
+        setIntakeError("");
+        const requestSeq = ++intakeRequestSeq.current;
+        try {
+            const response = await apiClient.post<IntakeOutcome>("/api/ai-intake", {
+                ...payload,
+            });
+            if (requestSeq !== intakeRequestSeq.current) return;
+            const outcome = response.data;
+            if (outcome.status === "ready") {
+                setClarification(null);
+                setProposed(outcome.proposal);
+            } else if (outcome.status === "clarification") {
+                setProposed(null);
+                setClarification({
+                    continuationId: outcome.continuationId,
+                    questions: outcome.questions,
+                    answers: outcome.questions.map(() => ""),
+                });
+            } else {
+                setProposed(null);
+                setClarification(null);
+                setIntakeError(outcome.message);
+            }
+        } catch (err) {
+            if (requestSeq !== intakeRequestSeq.current) return;
+            if (axios.isAxiosError(err) && err.response?.status === 429) {
+                setIntakeError("Too many AI requests right now. Please wait a moment or use the structured form.");
+            } else {
+                setIntakeError("AI intake is not available right now. The structured form below always works.");
+            }
+        } finally {
+            if (requestSeq === intakeRequestSeq.current) {
+                requestInFlight.current = false;
+                setIntakeLoading(false);
+            }
+        }
+    };
+
+    // Applying a proposal is the explicit budget confirmation required by the
+    // server contract: the form is filled only on this click, and nothing is
+    // searched until the user presses Find Builds.
+    const applyProposal = (proposal: IntakeProposal) => {
+        setBudget((proposal.budgetBani / 100).toFixed(2));
+        setProfile(proposal.profile ?? "");
+        const proposedOrder = proposal.priorities ?? [];
+        setPriorities(proposedOrder);
+        setPriorityOrder([...proposedOrder, ...SUPPORTED_PRIORITIES.filter(priority => !proposedOrder.includes(priority))]);
+        setProposed(null);
+        clearResults();
+    };
+
+    const toggleExplanation = async (candidateIndex: number, quote: string) => {
+        if (requestInFlight.current) return;
+        if (explanation && explanation.candidateIndex === candidateIndex) {
+            setExplanation(null);
+            return;
+        }
+        requestInFlight.current = true;
+        setLoading(true);
+        setExplanation(null);
+        setError("");
+        try {
+            const response = await apiClient.post<ExplanationResponse>(
+                "/api/automatic-builds/explain",
+                { quote }
+            );
+            setExplanation({ candidateIndex, data: response.data });
+        } catch {
+            setError("Could not explain this build. Please try again.");
+        } finally {
+            requestInFlight.current = false;
+            setLoading(false);
+        }
+    };
+
+    const renderExplanation = (candidateIndex: number) => {
+        if (!explanation || explanation.candidateIndex !== candidateIndex) return null;
+        const { data } = explanation;
+        return (
+            <div className={styles.selectionModal}>
+                <h3>Why this build</h3>
+                <p>{data.summary}</p>
+                <p className={styles.evidenceHeading}>Facts from the server</p>
+                <ul className={styles.swapList}>
+                    {data.facts.map((fact, factIndex) => (
+                        <li key={factIndex}><span>{fact}</span></li>
+                    ))}
+                </ul>
+                <CustomButton text="Close explanation" disabled={loading} onClick={() => setExplanation(null)} />
+            </div>
+        );
     };
 
     const renderSwapPreview = (candidateIndex: number) => {
@@ -417,6 +661,17 @@ function AutoBuildScreen() {
                         <li key={reasonIndex}>{reason}</li>
                     ))}
                 </ul>
+                <span className={styles.partActions}>
+                    <button
+                        type="button"
+                        className={styles.linkButton}
+                        disabled={loading || priceChange !== null}
+                        onClick={() => toggleExplanation(index, candidate.quote)}
+                    >
+                        {explanation && explanation.candidateIndex === index ? "Hide explanation" : "Explain this build"}
+                    </button>
+                </span>
+                {renderExplanation(index)}
                 <CustomButton
                     text="Save this build"
                     disabled={loading || priceChange !== null}
@@ -430,6 +685,112 @@ function AutoBuildScreen() {
         <div className={styles.container}>
             <h1>Automatic PC Build</h1>
             <p>Enter your budget in RON, optionally pick a profile, priorities and locked parts, and get ranked builds from the reviewed catalogue. Saving a build records its exact prices.</p>
+
+            <div className={styles.inputSection}>
+                <h2>AI intake</h2>
+                {aiNotice && <p className={styles.swapNote} role="status">{aiNotice}</p>}
+                {remoteRevocationPending && (
+                    <p className={styles.swapNote} role="status">
+                        Remote revocation could not be confirmed. Finish disconnecting in{" "}
+                        <a href="https://chatgpt.com/#settings/Security" target="_blank" rel="noreferrer">ChatGPT settings</a>.
+                    </p>
+                )}
+                {aiStatus === null && <p className={styles.loading}>Checking AI availability…</p>}
+                {aiStatus && !aiStatus.aiIntakeEnabled && (
+                    <p>AI intake is disabled on the server. The structured form below is fully available.</p>
+                )}
+                {aiStatus && aiStatus.aiIntakeEnabled && (
+                    <>
+                        <p>
+                            {aiStatus.ready
+                                ? (aiStatus.email ? `AI intake is ready (ChatGPT account: ${aiStatus.email}).` : "AI intake is ready.")
+                                : aiStatus.message || "AI intake is not ready."}
+                        </p>
+                        {(!aiStatus.connected || !aiStatus.planUsageEnabled || !aiStatus.modelConfigured) && (
+                            <CustomButton
+                                text={aiStatus.connected && !aiStatus.planUsageEnabled ? "Allow ChatGPT plan usage" : "Connect ChatGPT"}
+                                disabled={loading || intakeLoading}
+                                onClick={handleConnect}
+                            />
+                        )}
+                        {aiStatus.connected && (
+                            <CustomButton
+                                text="Disconnect ChatGPT"
+                                disabled={loading || intakeLoading}
+                                onClick={handleDisconnect}
+                            />
+                        )}
+                    </>
+                )}
+                {aiStatus && aiStatus.ready && (
+                    <>
+                        <label className={styles.fieldLabel} htmlFor="ai-free-text">Describe the PC you want (optional)</label>
+                        <textarea
+                            id="ai-free-text"
+                            className={styles.input}
+                            rows={3}
+                            maxLength={1000}
+                            placeholder="e.g. A gaming PC for about 3000 lei, mostly singleplayer"
+                            value={freeText}
+                            disabled={loading || intakeLoading}
+                            onChange={(e) => setFreeText(e.target.value)}
+                        />
+                        <CustomButton
+                            text="Ask AI to fill the form"
+                            disabled={loading || intakeLoading || freeText.trim() === ""}
+                            onClick={() => handleIntake({ message: freeText.trim() })}
+                        />
+                    </>
+                )}
+                {intakeLoading && <p className={styles.loading}>⏳ Asking AI…</p>}
+                {intakeError && <p className={styles.error} role="alert">{intakeError}</p>}
+                {clarification && (
+                    <div className={styles.selectionModal}>
+                        <h3>A few questions before the proposal</h3>
+                        {clarification.questions.map((question, index) => (
+                            <div key={index}>
+                                <label className={styles.fieldLabel} htmlFor={`clarify-${index}`}>{question}</label>
+                                <input
+                                    id={`clarify-${index}`}
+                                    className={styles.input}
+                                    maxLength={500}
+                                    value={clarification.answers[index]}
+                                    disabled={intakeLoading}
+                                    onChange={(e) => setClarification(current => current && ({
+                                        ...current,
+                                        answers: current.answers.map((answer, answerIndex) => answerIndex === index ? e.target.value : answer),
+                                    }))}
+                                />
+                            </div>
+                        ))}
+                        <CustomButton
+                            text="Send answers"
+                            disabled={intakeLoading || clarification.answers.some(answer => answer.trim() === "")}
+                            onClick={() => handleIntake({
+                                continuationId: clarification.continuationId,
+                                answers: clarification.answers.map(answer => answer.trim()),
+                            })}
+                        />
+                    </div>
+                )}
+                {proposed && (
+                    <div className={styles.selectionModal}>
+                        <h3>AI proposes</h3>
+                        <p>
+                            Budget: <strong>{formatBani(proposed.budgetBani)}</strong>
+                            {proposed.profile ? ` · Profile: ${proposed.profile}` : ""}
+                            {proposed.priorities && proposed.priorities.length > 0 ? ` · Priorities: ${proposed.priorities.join(", ")}` : ""}
+                        </p>
+                        <p>Review the proposal, then apply it to the form below. Nothing is searched until you press Find Builds.</p>
+                        <CustomButton
+                            text="Apply proposal"
+                            disabled={loading || intakeLoading}
+                            onClick={() => applyProposal(proposed)}
+                        />
+                        <CustomButton text="Discard" disabled={loading || intakeLoading} onClick={() => setProposed(null)} />
+                    </div>
+                )}
+            </div>
 
             <div className={styles.inputSection}>
                 <input
@@ -465,7 +826,7 @@ function AutoBuildScreen() {
 
                 <div className={styles.fieldLabel}>Ranking priorities (applied in this order)</div>
                 <div className={styles.checkboxRow}>
-                    {SUPPORTED_PRIORITIES.map(priority => (
+                    {priorityOrder.map(priority => (
                         <label key={priority} className={styles.checkboxLabel}>
                             <input
                                 type="checkbox"

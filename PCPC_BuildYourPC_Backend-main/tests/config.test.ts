@@ -95,6 +95,38 @@ describe('parseConfig', () => {
         }
     });
 
+    it('keeps AI intake off and applies safe ChatGPT defaults when unset', () => {
+        const config = parseConfig({});
+
+        assert.equal(config.aiIntakeEnabled, false);
+        assert.equal(config.chatgptCredentialsPath, '.runtime/chatgpt-credentials.json');
+        assert.equal(config.chatgptModel, undefined);
+        assert.equal(config.chatgptInferenceTimeoutMs, 60_000);
+    });
+
+    it('reads explicit AI intake settings', () => {
+        const config = parseConfig({
+            AI_INTAKE_ENABLED: 'true',
+            CHATGPT_CREDENTIALS_PATH: '.runtime/test-credentials.json',
+            CHATGPT_MODEL: 'gpt-6.1-sol',
+            CHATGPT_INFERENCE_TIMEOUT_MS: '15000',
+        });
+
+        assert.equal(config.aiIntakeEnabled, true);
+        assert.equal(config.chatgptCredentialsPath, '.runtime/test-credentials.json');
+        assert.equal(config.chatgptModel, 'gpt-6.1-sol');
+        assert.equal(config.chatgptInferenceTimeoutMs, 15000);
+    });
+
+    it('rejects a non-boolean AI intake flag', () => {
+        assert.throws(
+            () => parseConfig({ AI_INTAKE_ENABLED: 'maybe' }),
+            (error: unknown) =>
+                error instanceof ConfigurationError &&
+                error.message.includes('AI_INTAKE_ENABLED accepts true or false')
+        );
+    });
+
     it('rejects duplicate origins after normalization', () => {
         assert.throws(
             () =>
