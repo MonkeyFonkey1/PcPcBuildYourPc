@@ -3,7 +3,7 @@
 
 ## Main Features
 
-- AI-assisted PC builds based on budget and intended use.
+- Budget-aware automatic builds from the catalogue, with optional AI-assisted preference intake.
 - Step-by-step manual component selection.
 - Compatibility filtering for CPU sockets, RAM generations, motherboard form factors, PSU wattage, GPU size and storage connections.
 - Build validation before a configuration is accepted.
@@ -20,17 +20,16 @@ flowchart LR
     Browser[React + TypeScript frontend]
     API[Express + TypeScript REST API]
     Rules[Compatibility validation]
-    AI[OpenAI API]
+    AI[Optional ChatGPT intake]
     DB[(MongoDB)]
 
     Browser -->|HTTP / JSON| API
     API --> Rules
-    API -->|AI recommendations| AI
+    API -->|Interpret preferences| AI
     API -->|Mongoose| DB
-    Rules --> DB
 ```
 
-The frontend communicates with the backend through JSON-based REST endpoints. The backend coordinates validation, persistence and AI-assisted recommendations. MongoDB stores components, session builds and cached search results.
+The frontend communicates with the backend through JSON-based REST endpoints. The backend coordinates catalogue selection, validation and persistence. ChatGPT can propose editable requirements. MongoDB stores components, offers, session builds and cached search results.
 
 ## Technology Stack
 
@@ -40,7 +39,7 @@ The frontend communicates with the backend through JSON-based REST endpoints. Th
 - Express
 - MongoDB and Mongoose
 - Joi request validation
-- OpenAI API
+- Optional Sign in with ChatGPT and Responses API
 - Axios
 - CORS
 - `node-cron`
@@ -70,7 +69,7 @@ PCPCBUILDYOURPC/
 │   │   ├── services/        Application workflows and cleanup
 │   │   ├── repositories/    Persistence and plain-record mapping
 │   │   ├── domain/          Pure compatibility rules
-│   │   ├── integrations/    OpenAI provider boundary
+│   │   ├── integrations/    Optional ChatGPT and catalogue integrations
 │   │   ├── jobs/            Explicit hourly scheduling
 │   │   ├── errors/          Application errors and HTTP mapping
 │   │   ├── app.ts           Side-effect-free Express construction
@@ -94,11 +93,10 @@ Install the following before running the project:
 
 - Node.js 26 LTS (26.13.0 or newer within Node 26; see [`.nvmrc`](.nvmrc)) and npm 11
 - MongoDB Atlas or a local MongoDB server
-- An OpenAI API key only for the automatic-build feature
 
 The supported runtime is also declared in each package's `engines` field.
 
-The MongoDB `components` collection must contain component records for manual searches and compatibility filtering. During automatic generation, component details that are not already available may be requested from the AI service and stored in MongoDB.
+Manual selection uses the component catalogue. Automatic selection also needs covered compatibility specs and fresh, in-stock RON retailer offers for a complete build. See [the catalogue setup and import workflow](docs/chapters/05-import-and-review.md).
 
 ## Environment Configuration
 
@@ -121,8 +119,8 @@ Edit `.env`:
 PORT=3000
 MONGO_URI=mongodb://127.0.0.1:27017/pcpc-build-your-pc
 FRONTEND_ORIGIN=http://localhost:5173
-OPENAI_API_KEY=replace_with_your_api_key
-OPENAI_MODEL=replace_with_a_model_available_to_your_API_project
+AI_INTAKE_ENABLED=false
+# CHATGPT_MODEL=your_model_slug
 ```
 
 For MongoDB Atlas, replace `MONGO_URI` with the connection string supplied by Atlas. `FRONTEND_ORIGIN` accepts a comma-separated list of allowed frontend origins; it defaults to `http://localhost:5173`, and a wildcard `*` is rejected because requests carry credentials.
@@ -131,9 +129,28 @@ Both origin settings accept HTTP(S) origins only. A trailing slash is normalized
 
 The frontend reads its backend address from `VITE_API_BASE_URL` in `PCPC_BuildYourPc_Frontend-main/.env` (create it from the `.env.example` there). It must be the backend origin without the `/api` prefix; it defaults to `http://localhost:3000`. Vite embeds `VITE_*` variables into the browser bundle, so no secrets belong in that file.
 
-`MONGO_URI` is required because the component and session endpoints use MongoDB. `OPENAI_API_KEY` may be left empty when demonstrating only the manual and saved-build flows. In that case the backend still starts, while the automatic-build endpoint returns `503 Service Unavailable` without making an OpenAI request.
+`MONGO_URI` is required. Manual builds, automatic selection and saved builds
+are available with `AI_INTAKE_ENABLED=false`.
 
-Never commit `.env`, database credentials or API keys. The backend `.gitignore` already excludes `.env`.
+### Optional ChatGPT intake
+
+1. Set `AI_INTAKE_ENABLED=true` and `CHATGPT_MODEL` to an eligible model slug
+   available to your ChatGPT account.
+2. Run the backend and frontend on the same machine. Open the configured
+   loopback frontend origin, such as `http://localhost:5173`.
+3. Open **Automatic Build**, choose **Connect ChatGPT** and grant permission
+   to use your ChatGPT plan. The browser returns through
+   `http://127.0.0.1:<backend-port>/auth/callback`.
+4. Enter a free-text request, answer any clarifying questions and review
+   the proposed requirements. Apply the proposal and select **Find Builds**.
+
+The ChatGPT connection is for local use and uses the consenting user's plan.
+The default credential file is `PCPC_BuildYourPC_Backend-main/.runtime/chatgpt-credentials.json`.
+Keep any custom `CHATGPT_CREDENTIALS_PATH` outside versioned directories.
+The browser journey uses a simulated provider. See [Chapter 9 for the test
+commands and live authorization status](docs/chapters/09-ai-build-intake.md#prompt-4-evidence).
+
+Keep `.env`, database credentials and OAuth tokens out of Git. The backend ignores `.env` and `.runtime/`.
 
 ## Run the Backend
 
@@ -178,7 +195,7 @@ npm start
 npm test
 ```
 
-The tests use local objects and mocked model methods. They do not connect to MongoDB and do not make OpenAI API requests. They cover socket and RAM compatibility, cache keys and invalidation, invalid query values, invalid MongoDB IDs, missing AI configuration, and the empty-session response path.
+The backend suite uses simulated OpenAI responses. Persistence tests use disposable MongoDB data and skip with an explanation when MongoDB is unreachable. The [Chapter 9 browser journey](docs/chapters/09-ai-build-intake.md#prompt-4-evidence) uses a controlled in-memory catalogue.
 
 ## Run the Frontend
 
@@ -211,13 +228,11 @@ npm run preview
 2. Start the backend on port `3000`.
 3. Start the frontend on port `5173`.
 4. Open **Automatic Build**.
-5. Enter a budget and preferences such as `1440p gaming and software development`.
-6. Generate a build. The backend creates a session identifier and the frontend stores it in `localStorage`.
-7. Replace a component to demonstrate compatibility-aware alternatives.
-8. Open **Session Builds** to view the configurations saved for the current browser session.
-9. Use **Manual Build** to select components step by step.
-
-In the current implementation, generating an automatic build first is the simplest way to create the session identifier used by the manual-build and saved-build screens.
+5. Enter a budget and structured preferences. If ChatGPT intake is enabled,
+   you can start with a free-text request and apply the reviewed proposal.
+6. Select **Find Builds**, preview a compatible swap and save a candidate.
+7. Open **Session Builds** to view the saved snapshot and current prices.
+8. Use **Manual Build** to create a fresh session or select parts in an existing one.
 
 ## API Overview
 
@@ -249,24 +264,27 @@ GET /api/components/search-without-compatibility?type=CPU&minPrice=100&maxPrice=
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/automatic-builds/automatic-build` | Generate, validate and save an AI-assisted PC build. |
+| `POST` | `/api/automatic-builds/select` | Rank complete builds under a budget in integer RON bani. |
+| `POST` | `/api/automatic-builds/preview-swaps` | Preview compatible replacements for one category in a signed quote. |
+| `POST` | `/api/automatic-builds/explain` | Explain a signed quote using catalogue and price facts. |
+| `POST` | `/api/automatic-builds/save` | Revalidate a signed quote and save a price snapshot. |
+| `POST` | `/api/ai-intake` | Optionally propose requirements or ask clarifying questions from free text. |
 
-Example request:
-
-```http
-POST /api/automatic-builds/automatic-build
-Content-Type: application/json
-```
+Example request to `POST /api/automatic-builds/select` with a budget of 4,000 RON:
 
 ```json
 {
-  "budget": 1500,
-  "preferences": "1440p gaming and software development",
-  "sessionId": null
+  "budgetBani": 400000,
+  "requirements": {
+    "profile": "gaming",
+    "priorities": ["price"]
+  }
 }
 ```
 
-The response contains the generated build and a `sessionId`. The frontend stores the session identifier in the browser and sends it with later requests.
+Selection returns ranked candidates with signed quotes, or a specific
+no-solution or search-limit result. Save creates or updates the browser's
+session and can ask the user to confirm a new quote after a price change.
 
 ### Session Builds
 
@@ -282,7 +300,7 @@ The response contains the generated build and a `sessionId`. The frontend stores
 
 ## Compatibility Rules
 
-The backend contains explicit domain rules instead of trusting an AI response automatically. Depending on the available component data, it checks:
+The compatibility engine checks the following facts from the catalogue:
 
 - CPU and motherboard socket compatibility.
 - RAM and motherboard memory-generation compatibility.
@@ -291,7 +309,7 @@ The backend contains explicit domain rules instead of trusting an AI response au
 - Motherboard and case form factor.
 - SATA and NVMe storage availability.
 
-AI output is parsed as structured JSON, normalized and checked before it is stored or returned to the frontend.
+The backend validates the proposed budget, profile and priorities before returning them for user review. The selector checks compatibility and budget using catalogue data and current offers.
 
 ## Session and Cache Behavior
 

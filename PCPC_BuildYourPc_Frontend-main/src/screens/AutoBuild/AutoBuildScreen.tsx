@@ -181,9 +181,7 @@ function AutoBuildScreen() {
     } | null>(null);
     const [proposed, setProposed] = useState<IntakeProposal | null>(null);
     const [explanation, setExplanation] = useState<ExplanationState | null>(null);
-    // Bumped whenever a newer request supersedes an in-flight AI intake call;
-    // late responses from superseded requests are dropped.
-    const intakeRequestSeq = useRef(0);
+    const activeIntakeRequest = useRef<AbortController | null>(null);
 
     // The ChatGPT OAuth loopback callback lands on the backend, which
     // redirects back here with a short result flag. The notice is read once
@@ -236,6 +234,8 @@ function AutoBuildScreen() {
             });
         return () => {
             cancelled = true;
+            activeIntakeRequest.current?.abort();
+            activeIntakeRequest.current = null;
         };
     }, []);
 
@@ -277,8 +277,11 @@ function AutoBuildScreen() {
 
         requestInFlight.current = true;
         setLoading(true);
-        // A started search supersedes any in-flight AI intake response.
-        intakeRequestSeq.current += 1;
+        activeIntakeRequest.current?.abort();
+        activeIntakeRequest.current = null;
+        setIntakeLoading(false);
+        setClarification(null);
+        setProposed(null);
         clearResults();
 
         try {
@@ -462,16 +465,16 @@ function AutoBuildScreen() {
         confirmed?: Record<string, unknown>;
         answers?: string[];
     }) => {
-        if (requestInFlight.current) return;
-        requestInFlight.current = true;
+        if (requestInFlight.current || activeIntakeRequest.current) return;
+        const request = new AbortController();
+        activeIntakeRequest.current = request;
         setIntakeLoading(true);
         setIntakeError("");
-        const requestSeq = ++intakeRequestSeq.current;
         try {
-            const response = await apiClient.post<IntakeOutcome>("/api/ai-intake", {
-                ...payload,
+            const response = await apiClient.post<IntakeOutcome>("/api/ai-intake", payload, {
+                signal: request.signal,
             });
-            if (requestSeq !== intakeRequestSeq.current) return;
+            if (activeIntakeRequest.current !== request) return;
             const outcome = response.data;
             if (outcome.status === "ready") {
                 setClarification(null);
@@ -487,17 +490,21 @@ function AutoBuildScreen() {
                 setProposed(null);
                 setClarification(null);
                 setIntakeError(outcome.message);
+                if (outcome.status === "unavailable") {
+                    setAiNotice("");
+                    await refreshAiStatus();
+                }
             }
         } catch (err) {
-            if (requestSeq !== intakeRequestSeq.current) return;
+            if (activeIntakeRequest.current !== request) return;
             if (axios.isAxiosError(err) && err.response?.status === 429) {
                 setIntakeError("Too many AI requests right now. Please wait a moment or use the structured form.");
             } else {
                 setIntakeError("AI intake is not available right now. The structured form below always works.");
             }
         } finally {
-            if (requestSeq === intakeRequestSeq.current) {
-                requestInFlight.current = false;
+            if (activeIntakeRequest.current === request) {
+                activeIntakeRequest.current = null;
                 setIntakeLoading(false);
             }
         }

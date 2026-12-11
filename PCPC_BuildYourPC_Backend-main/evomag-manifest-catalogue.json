@@ -1,0 +1,16 @@
+[
+  { "category": "CPU", "brand": "AMD", "url": "https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-5-5600-3.5ghz-am4-32mb-65w-tray-4111795.html" },
+  { "category": "CPU", "brand": "AMD", "url": "https://www.evomag.ro/componente-pc-gaming-procesoare/amd-procesor-amd-ryzen-7-7800x3d-4.2ghz-am5-96mb-120w-tray-4184542.html" },
+  { "category": "Motherboard", "brand": "MSI", "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/msi-placa-de-baza-msi-pro-z790-p-wifi-ddr5-intel-z790-lga-1700-atx-4074583.html" },
+  { "category": "Motherboard", "brand": "Gigabyte", "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/gigabyte-placa-de-baza-gigabyte-b550m-ds3h-r2-amd-b550-am4-matx-4231126.html" },
+  { "category": "Motherboard", "brand": "ASUS", "url": "https://www.evomag.ro/componente-pc-gaming-placi-de-baza/asus-placa-de-baza-asus-rog-strix-b650e-e-gaming-wifi-am5-4x-ddr5-1x-displayport-1x-hdmi-2x-pcie-5.0-x16-1x-pcie-x16-4x-m.2-4x-sata-6-gbps-wifi-6e-lan-2.5-gbps-atx-4103445.html" },
+  { "category": "RAM", "brand": "Corsair", "url": "https://www.evomag.ro/componente-pc-gaming-memorii/corsair-kit-memorie-ram-ddr5-corsair-vengeance-32gb-ddr5-6000mt-s-cl38-2x16gb-1.35v-amd-expo-gri-4309278.html" },
+  { "category": "RAM", "brand": "Kingston", "url": "https://www.evomag.ro/componente-pc-gaming-memorii/kingston-memorie-kingston-fury-beast-16gb-ddr4-3200mhz-cl16-3820134.html" },
+  { "category": "GPU", "brand": "Gigabyte", "url": "https://www.evomag.ro/componente-pc-gaming-placi-video/gigabyte-placa-video-gigabyte-radeon-rx-7600-gaming-oc-8gb-gddr6-1-28-bit-4098046.html" },
+  { "category": "Case", "brand": "Fractal Design", "url": "https://www.evomag.ro/componente-pc-gaming-carcase/fractal-design-carcasa-fractal-design-pop-air-middle-tower-negru-4077471.html" },
+  { "category": "Power Supply", "brand": "be quiet!", "url": "https://www.evomag.ro/componente-pc-gaming-surse-de-alimentare-pc/be-quiet-sursa-be-quiet-pure-power-12-80-gold-750w-4211230.html" },
+  { "category": "Storage", "brand": "Samsung", "url": "https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/samsung-ssd-samsung-870-evo-250gb-sata-iii-2.5-3807942.html" },
+  { "category": "Storage", "brand": "Samsung", "url": "https://www.evomag.ro/componente-pc-gaming-solid-state-drive-ssd/samsung-ssd-samsung-990-evo-plus-2tb-m.2-2280-pcie-4.0-x4-5.0-x2-nvme-2.0-4188149.html" },
+  { "category": "CPU Cooler", "brand": "Thermalright", "url": "https://www.evomag.ro/componente-pc-gaming-coolere-coolere-cpu/thermalright-cooler-thermalright-peerless-assassin-120-2x120mm-1550-rpm-alb-4262015.html" },
+  { "category": "Case Fan", "brand": "Arctic", "url": "https://www.evomag.ro/componente-pc-gaming-coolere-ventilatoare/arctic-ventilator-arctic-p12-pro-pst-120-mm-0-3000ropm-negru-4248004.html" }
+]

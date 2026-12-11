@@ -31,7 +31,7 @@ Choose and document these in the relevant chapter rather than inventing permanen
 - Exact category-specific schema, identifier aliases and legacy migration rules: Chapter 4.
 - Retailer publication permissions, import schedules and freshness thresholds: Chapters 5 and 11. The prototype's 24-hour limit is an experiment setting.
 - Workload scoring inputs and evidence: Chapter 8. Do not equate clock speed, model numbers or VRAM size directly with measured performance.
-- Verify live access for the local ChatGPT integration in Chapter 9. Public-hosting eligibility and rollout remain open. Keep plan usage scoped to the account that granted consent. MCP has no roadmap requirement.
+- Public-hosting eligibility and rollout for the ChatGPT integration remain open. Keep plan usage scoped to the account that granted consent. MCP has no roadmap requirement.
 - Deployment provider, administrator login approach and anonymous-session mechanism: Chapter 11, with protections implemented alongside earlier affected endpoints.
 - Visual design system: Chapter 12.
 - University topic adaptation and eventual optimizer runtime: after the application milestone.

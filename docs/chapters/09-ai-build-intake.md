@@ -1,6 +1,6 @@
 # Chapter 9 — AI build intake
 
-Status — Prompt 1 complete and verified 2026-12-08 (intake contract and validation). Prompt 2 complete and verified 2026-12-10 (server-side ChatGPT integration via Sign in with ChatGPT). Prompt 3 complete and verified 2026-12-10 (intake, connection and explanation routes plus the automatic-build screen wiring). Prompt 4 in progress: browser verification is running — the AI-disabled phase passes 6/6 checks and the AI-enabled phase passes 9 of its planned checks; the remaining scenarios and the evidence summary are recorded below. The chapter stays pending owner review.
+Status — Prompts 1–4 complete for the local workflow. Prompt 4 was verified in Chromium with a simulated provider on 2026-12-11. The owner reports that the local flow works. Agent-run OAuth and inference checks used a simulated provider.
 
 Read [the repository instructions](../../AGENTS.md), [engineering conventions](../ENGINEERING.md), [architecture](../ARCHITECTURE.md), [decisions](../DECISIONS.md), and [the Chapter 8 brief](08-automatic-selection.md). Work in PcPcBuild on the active development branch. Verify the branch and worktree before editing. The backend is `PCPC_BuildYourPC_Backend-main` and the frontend is `PCPC_BuildYourPc_Frontend-main`.
 
@@ -191,16 +191,16 @@ chatgpt-credentials.json`), `CHATGPT_MODEL` (unset; intake reports
   exhausted). Config coverage extended in `tests/config.test.ts` (4 tests).
 - **Checks.** Backend `npx tsc --noEmit` passed. Backend `npm test` passed
   **487 tests across 97 suites** with zero failures or skips (up from 430).
-- **Live smoke check (pending owner).** To confirm a completed inference with
+- **Live smoke check (owner-run).** To confirm a completed inference with
   plan consent on this machine: set `AI_INTAKE_ENABLED=true` and
   `CHATGPT_MODEL=<slug from your account's catalog>` in the backend `.env`,
-  start the backend, complete the sign-in flow once Prompt 3 wires the
-  connection routes (the flow opens `https://auth.openai.com/api/accounts/
+  start the backend and complete the sign-in flow in Automatic Build
+  (the flow opens `https://auth.openai.com/api/accounts/
 authorize` in the browser and returns to the loopback callback), then run
   one intake request and confirm a `ready` or `clarification` outcome. This
-  has **not** been executed: the owner must authorize the local connection
-  with their ChatGPT plan. Until then, the structured form remains the
-  always-available fallback and the brief records simulated evidence only.
+  was verified with simulated traffic by the agent. The owner later
+  reported that the local flow works. The structured form is available
+  throughout.
 - **Not in this prompt.** No HTTP routes, no frontend wiring, no UI: the
   connection controls and the intake API are Prompt 3. No Ollama adapter and
   no placeholder provider.
@@ -312,87 +312,66 @@ tested against fakes; no live credentials were used.
   warning when simulated remote revocation failed. Live ChatGPT
   authorization remains pending. Prompt 4 owns the wider release journey.
 
-### Prompt 4 evidence — in progress (2026-12-10)
+### Prompt 4 evidence
 
-**What was built for the verification.** A self-contained journey harness
-(kept untracked like the Chapter 8 browser files, not part of the app):
+Verified on 2026-12-11 against the built frontend and real Express routes
+with a controlled in-memory catalogue and a simulated OpenAI provider.
+The journey creates a temporary credential directory, binds its servers to
+loopback and cleans up the servers and credentials on exit. The application
+uses its normal validators, quote services and compatibility engine.
+The HTTP suite covers the intake rate limit separately.
 
-- `journey-ch9.ts` + `journey-ch9-env.ts` in the backend root drive the real
-  Chromium (`/usr/bin/google-chrome` via `puppeteer-core`, installed
-  `--no-save`) against the real built frontend served statically and the
-  real Express backend with an in-memory controlled catalogue: the Stage 1
-  demo fixture plus one compatible alternative component per CPU, GPU, RAM
-  and Storage so per-part swaps have real alternatives.
-- A local **simulated OpenAI provider** (fake `auth.openai.com` and
-  `api.openai.com`) implements the documented endpoints: discovery + JWKS
-  (with a harness-generated RSA key), an authorize page with explicit
-  Allow/Decline buttons, a token endpoint issuing a correctly signed ID
-  token bound to the attempt nonce (plus refresh and a revocation switch),
-  a streaming Responses API with a scriptable intake sequence
-  (clarification → ready, ready, invalid output, or a hanging stream for
-  the timeout case) and the model catalog. The backend's server-side fetch
-  calls are routed to the fake; Chromium request interception redirects the
-  authorize navigation. No live credentials are used or stored.
-- Frontend build for the journey: `VITE_API_BASE_URL=http://127.0.0.1:3100
-npm run build`, served on `127.0.0.1:3300` (a loopback origin configured in
-  `FRONTEND_ORIGIN`, satisfying the `requireLocalAiAccess` middleware).
+- **AI disabled, 6/6 checks.** The structured form is available, the AI
+  input is hidden, the budget-only selector returns candidates, an
+  automatic build can be saved, a complete manual build can be saved with
+  the correct snapshot total, and the previous saved build stays accessible.
+- **AI enabled, 27/27 checks.** Simulated sign-in and plan consent, free
+  text and clarification, review and application of the proposal, a
+  priority edit, deterministic ranking and evidence, swap, lock, quote
+  repricing and the exact saved snapshot total. The browser distinguishes
+  no solution from a search limit, and the HTTP route rejects a quote when
+  its offer sells out. The journey also verifies immediate reconnect
+  after revocation, provider timeout and malformed-output recovery,
+  structured selection while AI is pending, disconnect with an
+  unconfirmed remote revocation, declined consent and continued access
+  to saved builds.
+- **Other checks.** Backend typecheck passed. Backend `npm test` reported
+  494 passed and 13 skipped, with zero failures. The skipped persistence
+  and cleanup checks require MongoDB, which refused the local connection.
+  All six frontend configuration tests and the production build passed.
+  Frontend lint reported zero errors and two existing warnings.
 
-**Verified so far (actual checks).**
+The Prompt 3 follow-up refreshes the connection status after an unavailable
+intake result. A structured search cancels the pending browser intake request
+and discards its result. Both behaviors are covered by the browser journey.
 
-- **AI-disabled phase — 6/6 passed** (`PHASE=disabled npx ts-node
-  journey-ch9.ts`): AI intake reports itself disabled with the structured
-  fallback, no free-text box is rendered, budget-only deterministic
-  selection still returns ranked candidates, saving still works and opens
-  the correct snapshot, the manual build screen still works, and saved
-  builds remain accessible.
-- **AI-enabled phase — 9 of its planned checks passed** (`PHASE=enabled
-  npx ts-node journey-ch9.ts`): the structured form and the Connect control
-  render; the simulated OAuth sign-in completes with plan consent and the
-  screen shows the connected ready state; free text triggers a clarifying
-  question; the answers produce a reviewed proposal (budget 20 000.00 RON,
-  profile gaming, priorities price/performance); Apply fills the structured
-  form (explicit budget confirmation); a user edit (adding the
-  'upgradability' priority) then Find Builds returns deterministic ranked
-  candidates with the performance evidence gap; the swap preview applies an
-  alternative with an updated total; locking a part re-searches with the
-  lock chip; and the deterministic explanation shows the server-derived
-  facts.
-- The earlier prompts' suites still hold: backend `npm test` 507/507 with
-  `npx tsc --noEmit` clean; frontend tests 6/6, build and lint clean.
+#### Reproduce the browser journey
 
-**Still to do for this prompt.**
+Install a local Chrome or Chromium and use the repository's supported Node
+version. Build the frontend for the harness API address:
 
-- Fix and re-run the price-change-before-save browser step: after the Lock
-  re-search the mutated offer must be one of the quoted parts, otherwise the
-  server correctly answers `saved` instead of `price-changed`.
-- Remaining browser checks: confirm-new-total save → correct snapshot,
-  no-solution messaging, revocation → reconnection recovery, provider
-  timeout recovery, invalid provider output recovery, disconnect and
-  declined-consent states with the structured form still usable.
-- Verify search-limit messaging stays distinct from no-solution (HTTP
-  level; the browser outcome shape is shared) and record quote
-  invalidation as HTTP-verified (already covered by the automated suites).
-- Re-run both phases clean, capture the final screenshots, and complete
-  this evidence section with the actual counts.
-- Documentation updates that remain: setup instructions for the harness
-  run commands (documented here), architecture notes if any remain valid,
-  and the final checkpoint update in `docs/README.md` once Prompt 4
-  finishes.
+```bash
+cd PCPC_BuildYourPc_Frontend-main
+VITE_API_BASE_URL=http://127.0.0.1:3100 npm run build
+```
 
-**Provider access path and sign-in investigation.** The simulated provider
-path above is the only exercised path: the documented SIWC token-sharing
-flow is implemented against the fake, and every OAuth and inference detail
-(issuer, audience, nonce, scope `chatgpt.tokens.use.direct`, dynamic client
-registration, refresh rotation) is validated by the automated suites. The
-live smoke check documented under Prompt 2 remains **pending owner
-authorization** and is marked as such; simulated and live evidence are
-recorded separately and nothing live is claimed.
+From `PCPC_BuildYourPC_Backend-main`, install the pinned optional browser
+driver and run both phases:
 
-**Run commands (for the owner).** From `PCPC_BuildYourPC_Backend-main`:
-`PHASE=disabled npx ts-node journey-ch9.ts` and `PHASE=enabled npx
-ts-node journey-ch9.ts`; first build the frontend with `VITE_API_BASE_URL=
-http://127.0.0.1:3100 npm run build` from the frontend directory. The
-harness uses ports 3100/3300/3400 to avoid the development servers.
+```bash
+npm install --no-save --package-lock=false puppeteer-core@26.1.0
+PHASE=disabled npx --no-install ts-node journey-ch9.ts
+PHASE=enabled npx --no-install ts-node journey-ch9.ts
+```
+
+Set `CHROME_EXECUTABLE` to your Chrome or Chromium binary if it differs
+from `/usr/bin/google-chrome`. The harness uses local ports 3100, 3300 and
+3400. Screenshots are written to the backend's ignored
+`.runtime/chapter9-journey/` directory.
+
+**Owner handoff.** The owner reports that the local flow works. The recorded
+automated evidence uses simulated OAuth and Responses API traffic. Ollama
+remains on the backlog. See [Chapter 10 for genetic upgrade planning](10-upgrade-planning.md).
 
 ## Prompt 4 — End-to-end verification and handoff
 
