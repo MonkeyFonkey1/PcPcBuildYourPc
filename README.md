@@ -1,5 +1,6 @@
 # PCPC Build Your PC
 
+To continue development, read [the project handoff](docs/HANDOFF.md) for the current chapter, next prompt and verification record.
 
 ## Main Features
 

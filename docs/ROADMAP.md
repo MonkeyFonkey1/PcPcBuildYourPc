@@ -24,6 +24,10 @@ Architecture, documentation, tests, access control and input validation are part
 
 Optional AI eligibility or source-access limitations must not indefinitely block the core product. Record the limitation and use the agreed non-AI/manual-import fallback where feasible. Public publication still requires the relevant conditions to be resolved.
 
+## Planned extension to Automatic Build
+
+The owner approved a follow-up for specialist workloads, price-tier comparisons and web research. Its scheduling is open. Chapter 10 retains its genetic upgrade planning scope. See [the planned recommendation and verification flow](chapters/09-ai-build-intake.md#planned-specialist-recommendations).
+
 ## After the app
 
 Chapter 10 ships the genetic upgrade solver under D11 and D17 and records a reproducible baseline comparison. Formal university research follows the application milestone and a separate assignment. It covers the approved topic, MAPE-K adaptation, fixed experimental snapshots, controlled disturbances, expanded seeded comparisons and academic deliverables.

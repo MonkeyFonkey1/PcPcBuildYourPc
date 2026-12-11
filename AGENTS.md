@@ -1,6 +1,6 @@
 # Project instructions
 
-Read [the documentation index](docs/README.md) and the assigned chapter brief before changing this repository. Chapter 10 delivers the production genetic solver for upgrade planning (D17). University research, including MAPE-K adaptation, fixed experimental snapshots, disturbances and academic deliverables, follows the application milestone.
+Start with [the handoff](docs/HANDOFF.md), then read [the documentation index](docs/README.md) and the assigned chapter brief before changing this repository. Chapter 10 delivers the production genetic solver for upgrade planning (D17). University research, including MAPE-K adaptation, fixed experimental snapshots, disturbances and academic deliverables, follows the application milestone.
 
 ## Working scope
 

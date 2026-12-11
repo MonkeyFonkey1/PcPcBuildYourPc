@@ -67,4 +67,4 @@ Before work, inspect Git status, applicable instructions and the assigned chapte
 
 For migrations, prepare backup and recovery steps before mutating data. For external integrations, use the smallest useful sample and record what was actually tested. Never claim that a successful prototype proves general coverage or ongoing access.
 
-Every handoff states the scope completed, files changed, checks and results, unresolved issues and next permitted work. Update the chapter checkpoint only after its completion criteria are satisfied. Do not automatically start the next chapter.
+Every handoff states the scope completed, files changed, checks and results, unresolved issues and next permitted work. Record completed work and verification in the assigned chapter brief. Update the index and [project handoff](HANDOFF.md) when the checkpoint or next prompt changes. Do not automatically start the next chapter.
